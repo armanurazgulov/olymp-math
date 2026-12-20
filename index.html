@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%232552d8%27/%3E%3Cpath d=%27M47 13H16l18 19-18 19h31%27 stroke=%27white%27 stroke-width=%275%27 fill=%27none%27/%3E%3C/svg%3E">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ОлимпМат · Олимпиадная математика</title>
+<meta name="description" content="Справочник преподавателя по олимпиадной математике для 5–11 классов. Теория, задачи и разборы по темам.">
+<meta name="theme-color" content="#ffffff">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#17243f;--muted:#586983;--line:#e1e7f0;--blue:#234edb;--pale:#edf3ff;--serif:Georgia,'Times New Roman',serif}
+body{margin:0;color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button,summary,select{cursor:pointer}
+button{background:transparent;border:none;padding:0}
+svg:not(.diagram,.logo svg){width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid #86a6ff;outline-offset:3px}
+.wrap{width:min(1160px,91%);margin:auto}
+header{border-bottom:1px solid var(--line);background:white}
+.top,.logo,nav,nav a,.saved,.search,.line,.group,.row,.head,.tools,.opts,.headings,.tagline,footer .wrap{display:flex;align-items:center}
+.top{height:74px;gap:7%}
+.logo{gap:10px;font-size:23px;font-weight:720;letter-spacing:-.7px}
+nav{height:100%;gap:34px}
+nav a,.saved{height:100%;position:relative;font-size:16px;font-weight:550;color:#445471}
+nav a.active,.saved.active,a:hover,button:hover,summary:hover{color:var(--blue)}
+nav a.active:after{content:'';position:absolute;inset:auto 0 -1px;height:3px;background:var(--blue)}
+.saved{margin-left:auto;gap:8px}
+.saved b{background:#eef1f7;font-size:13px;border-radius:20px;min-width:23px;text-align:center;padding:2px 6px}
+#hero{background:linear-gradient(103deg,#f3f7ff,#eaf1ff);border-bottom:1px solid #dee7fa;overflow:hidden}
+.intro{position:relative;padding:42px 0 43px}
+.introText{position:relative;z-index:1;width:70%}
+.diagram{position:absolute;height:100%;width:36%;right:-1%;top:0;overflow:visible}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:600;line-height:1.13}
+h1{font-size:clamp(39px,4.1vw,56px);letter-spacing:-.036em}
+#info{margin:11px 0 24px;color:#4e6182;display:flex;flex-wrap:wrap;align-items:center;gap:0 13px;font-size:17px}
+#info i{width:4px;height:4px;border-radius:50%;background:#859bc7}
+.search{width:min(555px,85%);height:52px;background:white;border:1px solid #ccd8ee;box-shadow:0 3px 6px #2b479708;color:var(--muted);gap:12px;padding:0 16px;border-radius:10px}
+.search:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #dce5ff}
+.search input{flex:1;background:transparent;outline:0;border:none;min-width:0;color:var(--ink);height:100%}
+.search input::placeholder{color:#667691}
+kbd{padding:1px 8px;font-size:14px;line-height:21px;font-family:inherit;color:#7a8aa8;border:1px solid var(--line);border-radius:5px}
+main{padding:38px 0 55px;min-height:60vh}
+.layout{display:grid;grid-template-columns:265px 1fr;gap:44px}
+aside{position:sticky;top:24px;align-self:start}
+.label,.headings,.subhead{color:var(--muted);font-size:13px;letter-spacing:.085em;font-weight:650;text-transform:uppercase}
+.label{padding:5px 14px 14px}
+.line{gap:12px;padding:12px 14px;font-weight:500;line-height:1.4;border-radius:9px;color:#374764;margin-bottom:3px}
+.line span{margin-left:auto;color:var(--muted);font-size:14px}
+.line svg{color:#647697}
+.line:hover,.row:hover{background:#f6f9ff}
+.line.on,.line.on svg,.line.on span{background:var(--pale);color:var(--blue);font-weight:600}
+section{min-width:0}
+section+section{margin-top:42px}
+.group{gap:13px;padding:0 0 18px}
+.group .symbol{border-radius:11px;width:42px;height:42px;display:grid;place-items:center;background:var(--soft);color:var(--color)}
+.group .symbol svg{width:26px;height:26px}
+h2{font-size:32px;letter-spacing:-.026em}
+.group small{font-size:15px;color:var(--muted);margin-left:auto}
+.table{--col:125px;--end:74px;border-top:1px solid #d5deed}
+.subhead{padding:17px 0 9px;font-size:13px;letter-spacing:.07em;color:#586e91}
+.row{border-bottom:1px solid var(--line);min-height:51px;gap:10px;padding:12px 6px 12px 0;font-size:17px;font-weight:500}
+.row .name{flex:1}
+.row svg{width:17px;height:17px;color:#7081a0}
+.amount{font-size:15px;color:var(--muted);font-weight:400;text-align:right;min-width:85px}
+.dots{display:flex;align-items:center;gap:4px;margin:0 20px}
+.dots b{width:8px;height:8px;border-radius:50%;background:#e2e8f2}
+.dots b.yes{background:#5b80ef}
+.breadcrumb{display:flex;align-items:center;gap:9px;font-size:15px;color:var(--muted);margin-bottom:20px;flex-wrap:wrap}
+.breadcrumb a,.ref a,summary,footer a,.link,.act{color:var(--blue)}
+.ref a:hover,.link:hover,.breadcrumb a:hover,summary:hover{text-decoration:underline}
+.read{max-width:875px;margin:auto}
+.read h2{margin-bottom:20px}
+.big{font-size:37px}
+.details,.empty{border:1px solid #dbe4fa;background:#f4f7ff;margin:20px 0 28px;border-radius:12px;padding:18px 22px}
+.details h3{font-size:18px;color:#23479e}
+.details p,details p,.lesson p{margin:.65em 0;line-height:1.6}
+.details>p{font:20px/1.5 var(--serif)}
+summary{font-weight:550;font-size:16px}
+.opts,.tools,.head,.tagline{gap:12px;flex-wrap:wrap}
+.opts{padding-bottom:18px;border-bottom:1px solid var(--line);margin-top:18px}
+.opts strong{margin-right:auto;font-size:17px}
+select,.action,.pill{font-size:15px;padding:8px 12px;border:1px solid #d1dce9;border-radius:8px;background:white}
+select{max-width:100%;appearance:none;padding-right:34px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23576c92' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") right 10px center no-repeat}
+.action:hover,.pill:hover{border-color:var(--blue)}
+.pill.on,.action.primary{background:var(--blue);color:white;border-color:var(--blue)}
+.task,.lesson{padding:22px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.head{font-size:14px;color:var(--muted)}
+.head .dots{margin:0 -4px 0 0}
+.head .mark{margin-left:auto;width:34px;height:34px;display:grid;place-items:center;border-radius:6px}
+.mark.selected svg{color:var(--blue);fill:#dce6ff}
+.head .link{font-weight:600;text-align:left}
+.head .mark:hover{background:var(--pale)}
+.question{font:21px/1.5 var(--serif);margin:10px 0 14px;white-space:pre-line}
+.ref,.small,.muted{color:var(--muted);font-size:14px}
+.ref{margin:6px 0}
+.tools{margin-top:16px}
+.tools .action{display:flex;align-items:center;gap:7px}
+.tools .action svg{width:17px;height:17px}
+.task details{margin:14px 0 0;padding:12px 16px;border-left:3px solid #9db7ee;background:#f5f8ff}
+.task details+details{margin-top:6px}
+.task details:not([open]){background:none;border:0;padding:2px 0}
+.lesson h3{font-size:21px}
+.lesson h3 span{color:var(--blue);margin-right:12px}
+.lesson .review{color:#26624b}
+.empty p{margin-bottom:12px}
+.tagline{margin:16px 0}
+#notice{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:10px;padding:12px 20px;z-index:3;max-width:90%;width:max-content}
+#notice:empty{display:none}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .wrap{justify-content:space-between;padding:24px 0}
+.mobile{display:none}
+math{max-width:100%;overflow:auto}
+[hidden]{display:none!important}
+@media(max-width:980px){
+.layout{grid-template-columns:232px 1fr;gap:27px}
+.top{gap:4%}nav{gap:22px}.line{gap:9px;font-size:15px;padding:11px 9px}
+.dots{margin:0 5px}
+.diagram{right:-2%}.introText{width:68%}
+}
+@media(max-width:790px){
+.top{height:auto;flex-wrap:wrap;gap:0;padding-top:12px}
+.logo{font-size:21px}.logo svg{width:32px}
+.saved{font-size:15px;gap:5px}
+nav{width:100%;order:3;justify-content:space-between;height:52px;gap:8px}
+nav a{font-size:15px}
+.diagram{display:none}
+.intro{padding:27px 0}
+.introText,.search{width:100%}
+h1{font-size:clamp(32px,6.6vw,42px);line-height:1.08;max-width:100%}
+#info{font-size:14px;gap:3px 8px;margin:12px 0 19px}
+#info i{width:3px;height:3px}
+kbd,aside{display:none}.layout{display:block}
+.mobile{display:block;width:100%;margin-bottom:24px;font-size:16px;padding:11px 15px}
+main{padding:22px 0 36px}
+.group{gap:10px;padding-bottom:13px}.group .symbol{width:35px;height:35px;flex-shrink:0}.group .symbol svg{width:22px;height:22px}
+h2{font-size:26px}.big{font-size:29px}
+.group small{font-size:14px;white-space:nowrap}
+.subhead{font-size:12px}
+.row{font-size:16px;gap:6px;padding-right:0}
+.row .dots{display:none}
+.amount{min-width:0;white-space:nowrap;font-size:14px}
+.details{padding:15px}.question,.details>p{font-size:19px}
+.opts strong{width:100%}.opts,.head,.tools{gap:8px}
+.head .link{width:100%}
+.task details{padding:9px}
+section+section{margin-top:30px}
+}
+@media(max-width:510px){#info i:last-of-type{visibility:hidden;flex-basis:100%;height:0}#info{row-gap:1px}.line{white-space:normal}}
+@media(min-width:981px){.line{gap:10px;font-size:15.5px}}
+
+.taskTitle{font:600 26px/1.26 var(--serif);margin:7px 0 9px;letter-spacing:-.4px}
+.rank{display:flex;align-items:center;gap:14px}.task{padding:24px 0 28px}
+.ref{line-height:1.55;margin:5px 0}.ref a{color:#405e96}.variant{font-size:14px;color:#6b5630}
+.task .idea{color:#1f407d;font-weight:600}.ans,.other{border-top:1px solid #d6e0f6;padding-top:10px}
+.task details[open]{margin:14px 0;padding:16px 21px}.task details p{line-height:1.67}
+.statement{margin:12px 0 16px}.hasFig{display:grid;grid-template-columns:1fr 32%;gap:21px;align-items:center}.geo{display:block;width:100%;height:auto}.drawing{max-width:345px;width:100%;justify-self:center}
+svg.geo{stroke:none;fill:none}body .drawing svg.geo{width:100%;height:auto;stroke:none}
+.code{margin-left:auto;font-size:13px;color:#647797;font-variant-numeric:tabular-nums}
+#source{max-width:min(100%,310px)}
+@media(max-width:700px){.hasFig{grid-template-columns:100%;gap:4px}.taskTitle{font-size:24px}.task details[open]{padding:13px}.drawing{max-width:290px}.task .head .link{width:auto}.task .head{gap:7px}.task .tools{gap:6px}.task .action{padding:7px 9px;font-size:14px}.code{margin:0}.task .head .rank{font-size:13px}#source{width:100%;max-width:100%}}
+@media print{header,#hero,footer,.opts,.tools,.mark,.breadcrumb,#notice,.tagline{display:none!important}.read,.wrap,main{max-width:none;width:100%}article{break-inside:avoid}.task details:not([open]){display:none}}
+
+.scan{display:block;width:100%;max-width:706px;height:auto;margin:15px 0 18px;cursor:zoom-in}
+.batch details .scan{margin-top:15px}.batch .tools{flex-wrap:wrap;row-gap:10px}.batch .taskTitle{font-size:19px}.batch .ref strong{color:#2047b3}.batch .precond{font-size:16px;margin-top:12px}
+.opts{flex-wrap:wrap;gap:8px}.opts select{max-width:100%;text-overflow:ellipsis}.batch details .tools{padding-bottom:10px}
+dialog{border:none;border-radius:12px;width:min(97vw,1190px);max-width:99vw;padding:12px;max-height:92vh}dialog::backdrop{background:#152340a8}
+dialog button{position:sticky;top:0;background:#163eb7;color:#fff;padding:7px 14px;border:none;border-radius:7px;float:right;z-index:1}
+dialog img{display:block;min-width:760px;margin-top:36px;width:100%;max-width:1100px}.batch details>p{font-size:17px}
+@media(max-width:600px){.batch.task{padding:15px 10px}.batch .tools{gap:9px}.batch .action{font-size:12px}.opts select{width:100%;min-width:0}.batch .code{font-size:11px}}
+ 
+#sample{width:min(94vw,850px);padding:0 12px 12px;color:#192941}
+#sample .topbar{position:sticky;top:0;background:white;display:flex;align-items:center;justify-content:space-between;padding:15px 3px;z-index:2;gap:8px;font-size:15px}
+#sampleBody button{position:static;float:none;background:transparent;color:#2349bd;padding:3px}
+#sampleBody img{min-width:0}#sampleBody article{margin:0}
+.archive .textline{white-space:pre-line;overflow-wrap:anywhere;line-height:1.62;font-size:18px}
+.archive math{display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:3px 0}
+.archive .kind{font-weight:600;font-size:13px;letter-spacing:.01em;color:#3b5f82;margin-top:12px}
+.archive .full{color:#197459}.archive .draft{color:#a65512}
+.archive .sampleLink{font-size:14px;background:#eff4ff;border:0;border-radius:8px;padding:10px 13px;color:#2349b5;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+.archive .art{max-width:430px}.archive .art img{width:auto;max-width:100%;margin-bottom:3px}
+.archive details .textline{font-size:17px}
+.amount small{display:block;color:#507560;font-size:11px;white-space:nowrap;line-height:1.45}
+.row{height:auto;min-height:56px}.opts{max-width:100%}.opts select{min-width:0}
+@media(max-width:600px){.archive .textline{font-size:17px}.amount small{font-size:10px}.opts select{flex:auto;width:100%}}
+
+.scan.pending,.archive .art img.pending{min-height:84px;min-width:50%;max-height:160px;padding:12px;background:#f4f7fc;color:#52637d;border-radius:6px;cursor:progress;font-size:14px}
+.scan.retry{cursor:pointer;color:#274ba5;text-decoration:underline}
+.initial{padding:28px 0;color:#415574}
+</style>
+
+</head>
+<body>
+<header><div class="wrap top">
+<a class="logo" href="#topics" aria-label="ОлимпМат, каталог тем"><svg viewBox="0 0 42 38" width="38" height="38" aria-hidden="true">
+<path fill="#224beb" d="M1 7 19 13 19 35 1 29ZM41 7 23 13 23 35 41 29Z"/><path fill="#91b4ff" d="M5 2 21 7 37 2 37 5 21 11 5 5Z"/><path d="m6 15 8 3m-8 3 8 3m14-6 8-3m-8 9 8-3" stroke="white" stroke-width="1.7" fill="none"/></svg>ОлимпМат</a>
+<nav><a href="#topics">Каталог тем</a><a href="#tasks">Задачи</a><a href="#plan">Программа</a></nav>
+<a href="#saved" class="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-5Z"/></svg>Избранное <b id="total">0</b></a>
+</div></header>
+<div id="hero"><div class="wrap intro">
+<div class="introText">
+<h1>Олимпиадная математика</h1>
+<p id="info"></p>
+<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.5 16.5 5 5"/></svg><input id="query" type="search" autocomplete="off" placeholder="Найти тему или задачу" aria-label="Найти тему или задачу"><kbd>/</kbd></div>
+</div>
+<svg class="diagram" viewBox="0 0 460 244" fill="none" aria-hidden="true">
+<defs>
+<pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.05" fill="#466ebd" opacity=".34"/></pattern>
+<linearGradient id="t" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#b6ceff" stop-opacity=".63"/><stop offset="1" stop-color="#dae9ff" stop-opacity=".15"/></linearGradient>
+</defs>
+<rect width="460" height="244" fill="url(#grid)"/>
+<g stroke="#86a4ee" stroke-width="1.1"><path d="M16 188h439M49 220 193 3M131 3 446 213M174 5v215" stroke-dasharray="5 5"/><circle cx="239" cy="188" r="169"/><path d="M174 32 239 188M174 177h11v11"/></g>
+<path d="M70 188 174 32 408 188Z" fill="url(#t)" stroke="#2455dd" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M174 32V188" stroke="#2551cd" stroke-width="1.2" stroke-dasharray="6 5"/>
+<path d="m165 45.5 13.5 9 9-13.5" stroke="#234fcd" stroke-width="1.4"/>
+<path d="M70 188 94.4 151.4A44 44 0 0 1 114 188Z" fill="#ffd385" fill-opacity=".72" stroke="#e99a25" stroke-width="1.3"/>
+<g fill="#2045b0" font-family="Georgia,serif" font-size="21" font-style="italic">
+<text x="50" y="207">A</text><text x="155" y="25">B</text><text x="411" y="211">C</text><text x="163" y="212">H</text><text x="231" y="212">O</text><text x="117" y="169">α</text></g>
+<g fill="#1e48c9"><circle cx="70" cy="188" r="4"/><circle cx="174" cy="32" r="4"/><circle cx="408" cy="188" r="4"/><circle cx="239" cy="188" r="3.5"/><circle cx="174" cy="188" r="3"/></g>
+</svg></div></div>
+<main class="wrap" id="main"><div class="initial" role="status">Загружаем каталог задач…<noscript> Включите JavaScript для просмотра задач.</noscript></div></main>
+<footer><div class="wrap"><span>ОлимпМат · 5–11 классы</span><a href="#topics">Каталог тем</a></div></footer><dialog id="sample" aria-label="Пример с решением"><div class="topbar"><strong>Другая задача по этой теме</strong><button id="backSample">Закрыть</button></div><div id="sampleBody"></div></dialog><dialog id="zoom"><button>Закрыть</button><img alt="Увеличенный фрагмент"></dialog>
+<div role="status" id="notice"></div>
+<script defer src="./data/topics.js?v=a297d3b07"></script>
+
+<script defer src="./data/tasks-00.js?v=c03da07f2"></script>
+
+<script defer src="./data/tasks-01.js?v=5809345bd"></script>
+
+<script defer src="./data/tasks-02.js?v=2a020d8b0"></script>
+
+<script defer src="./data/tasks-03.js?v=9d38ba4b5"></script>
+
+<script defer src="./data/tasks-04.js?v=ff59968cc"></script>
+
+<script defer src="./data/tasks-05.js?v=300e449b4"></script>
+
+<script defer src="./data/tasks-06.js?v=15ee0fa19"></script>
+
+<script defer src="./data/tasks-07.js?v=1c6f5df48"></script>
+
+<script defer src="./data/tasks-08.js?v=b7ce5e91a"></script>
+
+<script defer src="./data/tasks-09.js?v=c23744169"></script>
+
+<script defer src="./data/tasks-10.js?v=6ed0ebbe6"></script>
+
+<script defer src="./data/tasks-11.js?v=f3b1743bd"></script>
+
+<script defer src="./data/tasks-12.js?v=10b39944f"></script>
+
+<script defer src="./data/tasks-13.js?v=2a8db11a2"></script>
+
+<script defer src="./data/math-00.js?v=58d406e08"></script>
+
+<script defer src="./data/math-01.js?v=a80333886"></script>
+
+<script defer src="./data/math-02.js?v=8603348b1"></script>
+
+<script defer src="./app.js?v=9db77dcad"></script>
+</body></html>
