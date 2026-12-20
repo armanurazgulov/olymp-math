@@ -1,0 +1,45 @@
+.shelf{border:1px solid #d5e0f1;border-radius:14px;padding:17px 20px 4px;margin:0 0 32px;background:linear-gradient(112deg,#f7faff,#fff)}
+.shelf .label{padding:0 0 9px;color:#516889;font-size:12px}
+.feature{display:grid;grid-template-columns:24px minmax(0,1fr) max-content 15px;align-items:center;gap:14px;padding:13px 0}
+.feature+.feature{border-top:1px solid var(--line)}.feature svg:first-child{color:var(--accent)}
+.feature b{font-size:17px;font-weight:600}.feature small,.feature i,#basket small{display:block;color:var(--muted);font:14px/1.45 'Segoe UI',Arial;margin-top:3px}
+.feature i{color:var(--accent);font-size:13px}
+.chapter .meta{color:#466183;font-weight:600;margin:26px 0 8px;font-size:15px}
+.chapter h2{font-size:clamp(31px,4.7vw,48px);margin-bottom:20px}
+.quick,.bar,.bankHead,.basketHead,#basket li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.quick{margin:0 0 24px}.bar,.bankHead,.basketHead{justify-content:space-between}
+.bankHead{margin:34px 0 8px;align-items:baseline}.bankHead h2{margin-bottom:0}
+.bar{background:rgba(255,255,255,.97);position:sticky;bottom:0;padding:10px 0;border-top:1px solid var(--line);z-index:2}
+.jump,#ped summary,.proof summary{color:#2550b6}.lessonBook{border:1px solid #d6e0f2;border-radius:16px;overflow:hidden}
+.leadUnit,.unit[open]{background:linear-gradient(115deg,#f3f7ff,#fbfcff)}
+.leadUnit,.unit,#ped{padding:20px 25px}.unit{border-top:1px solid #d6e0f2}
+.unit:not([open]){padding-top:14px;padding-bottom:14px}
+.leadUnit h3,.unit>summary{font-size:19px;color:#163b81;font-weight:650}
+.spread{margin:10px 0;min-width:0}.split{display:grid;grid-template-columns:minmax(0,1fr) 32%;align-items:center;gap:22px}
+svg.diagram.sketch{display:block;position:static;width:min(100%,295px);height:auto;max-height:238px;margin:12px auto;stroke:none;fill:none;overflow:visible}
+.twin{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.twin .sketch{flex:1 1 235px}
+.spread p,.clean .typed p{font:20px/1.52 var(--serif);margin:8px 0}
+.chapter .proof[open]{margin-top:16px;padding-top:12px;border-top:1px solid #d6e0f2}
+.chapter p,.clean p{overflow-wrap:anywhere;min-width:0}
+.chapter math,.clean math{font-family:"Cambria Math","STIX Two Math",math;font-size:1.04em}
+.chapter .formula,.clean .formula{line-height:1.4;padding:5px 0;margin:6px 0;color:#163c80;text-align:center;overflow-x:auto;overflow-y:hidden;max-width:100%}
+.formula math{display:inline math;max-width:none;overflow:visible;math-style:normal}
+#ped{padding:16px 3px;border-bottom:1px solid var(--line)}
+.clean .taskTitle span{color:#5976b9;font:600 16px 'Segoe UI',Arial;margin-right:12px;vertical-align:middle}
+.clean details p{font:18px/1.56 var(--serif)}.clean details .idea{font:600 16px/1.52 'Segoe UI',Arial}
+.clean .pick[aria-pressed=true]{color:#166747;border-color:#a2d4bf;background:#eefbf5}
+#basket{padding:23px;width:min(93vw,640px);color:var(--ink)}#basket button{float:none;position:static}
+#basket button:not(.primary){background:white;color:var(--blue)}#basket .basketHead button{font-size:24px}
+#basket ol{padding:0;counter-reset:sheet}#basket li{padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap;gap:5px}
+#basket li:before{counter-increment:sheet;content:counter(sheet) ".";color:var(--muted);margin-right:7px}
+#basket li div{flex:1}#basket li button{font-size:19px;padding:4px 8px}#basket li button:disabled{opacity:.3}
+#basket .action{border:1px solid #d1dce9;font-size:14px;padding:8px}#basket .quick{margin-bottom:10px}#copymsg{color:#12634d}#notice{bottom:68px}
+@media(max-width:720px){
+.feature{grid-template-columns:22px 1fr 16px;gap:4px 10px}.feature i{grid-column:2;margin:0}.feature svg:last-child{grid-row:1;grid-column:3}
+.shelf{padding:15px 13px 4px}.leadUnit,.unit{padding:16px 12px}.split{display:block}
+.spread p,.clean .typed p{font-size:18px}.clean details[open]{padding:10px 12px}.clean details p{font-size:17px}
+.spread .sketch{max-height:160px}.chapter .action,.clean .action{font-size:14px;padding:7px 9px}.quick{gap:7px}.unit>summary,.leadUnit h3{font-size:17px}
+#basket{padding:13px}#basket li{font-size:14px}.formula math{font-size:.98em}
+}
+@media(max-width:395px){.formula math{font-size:.89em}.clean .code{width:100%}}
+@media print{.quick,.bar,.shelf,#ped,.bankHead span{display:none!important}.unit:not([open]){display:none}}
