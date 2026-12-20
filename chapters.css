@@ -9,7 +9,7 @@
 .quick,.bar,.bankHead,.basketHead,#basket li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .quick{margin:0 0 24px}.bar,.bankHead,.basketHead{justify-content:space-between}
 .bankHead{margin:34px 0 8px;align-items:baseline}.bankHead h2{margin-bottom:0}
-.bar{background:rgba(255,255,255,.97);position:sticky;bottom:0;padding:10px 0;border-top:1px solid var(--line);z-index:2}
+.bar{background:white;position:sticky;bottom:0;padding:10px 0;box-shadow:0 -6px 12px -10px #6882a9;border-top:1px solid var(--line);z-index:2}
 .jump,#ped summary,.proof summary{color:#2550b6}.lessonBook{border:1px solid #d6e0f2;border-radius:16px;overflow:hidden}
 .leadUnit,.unit[open]{background:linear-gradient(115deg,#f3f7ff,#fbfcff)}
 .leadUnit,.unit,#ped{padding:20px 25px}.unit{border-top:1px solid #d6e0f2}
@@ -21,7 +21,7 @@ svg.diagram.sketch{display:block;position:static;width:min(100%,295px);height:au
 .spread p,.clean .typed p{font:20px/1.52 var(--serif);margin:8px 0}
 .chapter .proof[open]{margin-top:16px;padding-top:12px;border-top:1px solid #d6e0f2}
 .chapter p,.clean p{overflow-wrap:anywhere;min-width:0}
-.chapter math,.clean math{font-family:"Cambria Math","STIX Two Math",math;font-size:1.04em}
+.chapter math,.clean math{overflow:visible;max-width:none;font-family:"Cambria Math","STIX Two Math",math;font-size:1.04em}
 .chapter .formula,.clean .formula{line-height:1.4;padding:5px 0;margin:6px 0;color:#163c80;text-align:center;overflow-x:auto;overflow-y:hidden;max-width:100%}
 .formula math{display:inline math;max-width:none;overflow:visible;math-style:normal}
 #ped{padding:16px 3px;border-bottom:1px solid var(--line)}
