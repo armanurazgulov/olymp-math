@@ -5,21 +5,46 @@ if(typeof db==='undefined'||db.tasks.length!==11932||Object.keys(db.math).length
 }
 
 const editions=new Map(), edited=new Map();
+const indexTasks=new Map(db.tasks.map(r=>[r.id,r]));
+const sectionsByTopic=new Map();
 for(const [i,c] of chapters.entries()){
- c.sectionName=db.groups&&Object.keys(db.groups)[c.section];
- if(i){db.theory[c.title]=[c.desc,'',''];db.groups[c.sectionName][c.group].unshift(c.title)}
- editions.set(c.title,c);
- for(const x of c.rows){
-  const r=db.tasks.find(t=>t.id===x.id);
-  if(!r)throw Error('Missing '+x.id);
-  const old=r.main;
-  const extra=[...new Set([old,...r.extra])].filter(t=>t!==c.title && !(x.id==='M-2178'&&t.includes('Чётность')));
-  if(x.id==='M-2178')extra.unshift('НОД и НОК');
-  Object.assign(r,x,{main:c.title,sec:c.sectionName,extra,edition:i+1,state:'full',kind:'Редакторское решение',context:'',alt:'',example:null});
-  edited.set(r.id,r)
+ c.sectionName=Object.keys(db.groups)[c.section];
+ if(!Object.hasOwn(db.theory,c.title)){
+  db.theory[c.title]=[c.desc,'',''];
+  db.groups[c.sectionName][c.group].unshift(c.title);
  }
+ editions.set(c.title,c);
+}
+for(const [section,units] of Object.entries(db.groups))
+ for(const topic of Object.values(units).flat())sectionsByTopic.set(topic,section);
+function applyCard(x,topic,edition){
+ const sec=sectionsByTopic.get(topic);
+ let r=indexTasks.get(x.id);
+ if(x.add&&!r){
+  r={id:x.id,refs:[],batch:5};
+  db.tasks.push(r);indexTasks.set(r.id,r);
+ }
+ if(!r||!sec)throw Error('Missing card or topic: '+x.id);
+ Object.assign(r,x,{main:topic,sec,extra:x.extra||[],example:null});
+ if(!x.sol){r.idea=x.hint;return}
+ Object.assign(r,{edition,reviewed:true,state:'full',kind:'Редакторское решение',context:'',alt:''});
+ edited.set(r.id,r);
+}
+for(const [i,c] of chapters.entries())for(const x of c.rows)applyCard(x,c.title,i+1);
+for(const x of [...otherCards,...topicCorrections])applyCard(x,x.main,0);
+for(const r of db.tasks){
+ if(r.example&&indexTasks.get(r.example)?.main!==r.main)r.example=null;
 }
 
+const sameTask=new Map([['A-10110','M-3837'],['A-08953','M-3837'],['M-1983','M-2178'],['A-04238','M-0639'],['A-09948','A-09911']]);
+const canonicalId=id=>sameTask.get(id)||id;
+for(const [id,k] of sameTask){
+ const dst=edited.get(k);
+ if(!dst||!indexTasks.has(id))throw Error('Missing cross-reference '+id);
+ dst.alias+=' '+id;
+}
+db.tasks=db.tasks.filter(r=>!sameTask.has(r.id));
+const batchLabels=['Весь каталог',...['Из архива','Подборка','Первая подборка','Исходная подборка','Новые задачи'].map((name,i)=>name+' · '+db.tasks.filter(x=>(x.batch||0)===[3,2,1,0,5][i]).length.toLocaleString('ru-RU'))];
 const $=s=>document.querySelector(s), main=$('#main'), query=$('#query');
 const sections=Object.keys(db.groups),topics=Object.keys(db.theory);
 const byTopic=new Map(topics.map(t=>[t,[]]));db.tasks.forEach(r=>byTopic.get(r.main).push(r));const list=topic=>byTopic.get(topic)||[];
@@ -46,7 +71,7 @@ const levels=['Все уровни','1 · Знакомство','2 · Закре
 const sources=['Все задачи',...[...new Set(db.tasks.flatMap(x=>x.refs.map(y=>y[0])))].sort((a,b)=>a==='ВсОШ'?-1:b==='ВсОШ'?1:a.localeCompare(b,'ru'))];
 const savedKey='olympmath-favorites-1';
 let statusFilter=0;let batch=0;let saved=new Set(), timer,limit=15,level=0,source=0,grade=7,advanced=false,freq=2;
-try{saved=new Set(JSON.parse(localStorage.getItem(savedKey)||'[]').filter(id=>db.tasks.some(x=>x.id===id)))}catch{}
+try{saved=new Set(JSON.parse(localStorage.getItem(savedKey)||'[]').map(canonicalId).filter(id=>db.tasks.some(x=>x.id===id)))}catch{}
 const page=()=>location.hash.slice(1).split('/')[0]||'topics';
 const idx=()=>Number(location.hash.split('/')[1]??-1);
 const url=t=>'#topic/'+topics.indexOf(t);
@@ -80,16 +105,35 @@ function diagram(key){
  if(key==='board')return svg('В шахматном порядке чередуются блоки горизонтальных и вертикальных пар',seq(16,i=>{let x=i%4*2,y=Math.floor(i/4)*2;return (i+y/2)%2?b(x,y,1,2,mint)+b(x+1,y,1,2,mint):b(x,y,2,1,pale)+b(x,y+1,2,1,pale)}),287);
  return '';
 }
+function bridges(c){
+ const items=c.next.map(([id,text])=>'<a class="bridge" href="#card/'+id+'"><span>'+esc(text)+'</span>'+chev+'</a>').join('');
+ return '<details class="bridges"><summary>Связанные задачи из других тем</summary>'+items+'</details>'
+}
+function linkedMethods(r){
+ const names=r.extra.filter(t=>topics.includes(t));
+ if(!names.length)return '';
+ return '<p class="small">Дополнительные методы · '+names.map(t=>'<a class="link" href="'+url(t)+'">'+esc(t)+'</a>').join(' · ')+'</p>';
+}
+function searchCard(r,words){
+ const data=norm([r.title,r.main,r.sec,r.id,r.q,r.hint,r.idea,r.author,...r.extra,r.alias,...r.refs.map(x=>x[0]+' '+x[1]+' '+series(x[0]))].join(' '));
+ return words.every(w=>{
+  if(w==='ота')return r.edition===2||(!r.reviewed&&/основн[а-я]+ теорем[а-я]* арифметики/.test(data));
+  if(w==='crl')return r.edition===4||/\bcrl\b/.test(data);
+  if(w==='чева'||w==='чевы')return r.reviewed?/чев[аы](?![а-я])/.test(norm([r.title,r.alias,r.q,r.idea,r.sol].join(' '))): /чев[аы](?![а-я])/.test(data);
+  if(w==='менелай'||w==='менелая')return r.reviewed?/менела[йя]/.test(norm([r.title,r.alias,r.q,r.idea,r.sol].join(' '))): /менела[йя]/.test(data);
+  return data.includes(w);
+ });
+}
 function shelf(cur=-1,q=''){
  const words=norm(q).split(/\s+/);
  const cards=chapters.filter(c=>(cur<0||c.section===cur)&&words.every(w=>norm(c.keywords+' '+c.title+' '+c.desc).includes(w)));
  if(!cards.length)return '';
- return '<div class="shelf"><div class="label">Темы с полным разбором</div>'+cards.map(c=>'<a href="'+url(c.title)+'" class="feature" style="--accent:'+colors[c.section]+'">'+ico(paths[c.section])+'<span><b>'+esc(c.title)+'</b><small>'+esc(c.desc)+'</small></span><i>'+c.grade+' кл. · 12 задач</i>'+chev+'</a>').join('')+'</div>';
+ return '<div class="shelf"><div class="label">Темы с полным разбором</div>'+cards.map(c=>'<a href="'+url(c.title)+'" class="feature" style="--accent:'+colors[c.section]+'">'+ico(paths[c.section])+'<span><b>'+esc(c.title)+'</b><small>'+esc(c.desc)+'</small></span><i>'+c.grade+' кл. · '+count(c.rows.length)+'</i>'+chev+'</a>').join('')+'</div>';
 }
 const courseLink = c=>'<a class="link" href="'+url(c.title)+'">'+esc(c.title)+' ↗</a>';
 const pickKey='olympmath-sheet-v1';
 let sheet=[];
-try{sheet=[...new Set(JSON.parse(localStorage.getItem(pickKey)||'[]'))].filter(k=>edited.has(k))}catch{}
+try{sheet=[...new Set(JSON.parse(localStorage.getItem(pickKey)||'[]').map(canonicalId))].filter(k=>edited.has(k))}catch{}
 const pickBtn=r=>'<button class="action pick" data-pick="'+r.id+'" aria-pressed="'+sheet.includes(r.id)+'">'+(sheet.includes(r.id)?'✓ В подборке':'+ В подборку')+'</button>';
 const toolbar=()=>'<div class="bar"><button class="action primary" data-show-sheet>Подборка · '+sheet.length+'</button><button class="jump" data-up>К началу ↑</button></div>';
 function lines(s){
@@ -106,26 +150,26 @@ function textbook(c){
  }).join('');
  const route=['До начала','Базовый маршрут','Углубление','Повторение и контроль'];
  return '<div class="breadcrumb">'+back+chev+'<a href="#topics/'+c.section+'">'+c.sectionName+'</a></div>'+
- '<div class="chapter"><div class="meta">'+c.grade+' классы &nbsp; · &nbsp; 12 задач с решениями</div><h2 class="big">'+c.title+'</h2><div class="quick"><button class="action primary" data-down>К задачам ↓</button><button class="action" data-ped>Преподавателю</button><button class="action" data-tex-theory="'+c.section+'">Теория в LaTeX</button></div>'+
- '<div class="lessonBook">'+lessons+'</div><details id="ped"><summary>Как построить занятия</summary>'+c.guide.map((g,i)=>'<p><b>'+route[i]+'. </b>'+esc(g)+'</p>').join('')+'<p><b>Ритм занятий. </b>При одной встрече в неделю соберите от семи посильных задач, включая повторение. При двух разделите ввод и самостоятельную практику. При трёх оставьте последнюю встречу для смешанного мини-тура и разбора ошибок.</p></details></div><div class="bankHead"><h2>Задачи</h2><span class="muted">От простого к сложному</span></div>'
+ '<div class="chapter"><div class="meta">'+c.grade+' классы &nbsp; · &nbsp; '+count(c.rows.length)+' с решениями</div><h2 class="big">'+c.title+'</h2><div class="quick"><button class="action primary" data-down>К задачам ↓</button><button class="action" data-ped>Преподавателю</button><button class="action" data-tex-theory="'+chapters.indexOf(c)+'">Теория в LaTeX</button></div>'+
+ '<div class="lessonBook">'+lessons+'</div><details id="ped"><summary>Как построить занятия</summary>'+c.guide.map((g,i)=>'<p><b>'+route[i]+'. </b>'+esc(g)+'</p>').join('')+'<p><b>Ритм занятий. </b>При одной встрече в неделю соберите от семи посильных задач, включая повторение. При двух разделите ввод и самостоятельную практику. При трёх оставьте последнюю встречу для смешанного мини-тура и разбора ошибок.</p></details>'+bridges(c)+'</div><div class="bankHead"><h2>Задачи</h2><span class="muted">От простого к сложному</span></div>'
 }
 function lessonCard(r,own){
- const c=chapters[r.edition-1],num=String(r.number).padStart(2,'0');
+ const c=chapters[r.edition-1]||{title:r.main},num=r.edition?String(r.number).padStart(2,'0'):'';
  const origin=r.refs.map(([nm,info,link])=>{let str='<strong>'+esc(nm)+'</strong> · '+esc(info);return '<div class="ref">'+(link?'<a target="_blank" rel="noopener" href="'+esc(link)+'">'+str+' ↗</a>':str)+'</div>'}).join('');
  const img=diagram(({'M-0154':'king','M-0157':'board','M-0148':'frame','A-05364':'area','A-05365':'compare','A-02990':'circle'})[r.id]);
  return '<article class="task clean" id="task-'+r.id+'"><div class="head">'+(own?'':courseLink(c))+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+
- '<h3 class="taskTitle"><span>'+num+'</span>'+esc(r.title)+'</h3>'+origin+'<div class="typed">'+lines(r.q)+'</div>'+
+ '<h3 class="taskTitle"><span>'+num+'</span>'+esc(r.title)+'</h3>'+origin+(r.note?'<p class="small">'+esc(r.note)+'</p>':'')+'<div class="typed">'+lines(r.q)+'</div>'+
  '<details><summary>Подсказка</summary><p>'+fmt(r.hint)+'</p></details>'+
- '<details><summary>Идея и решение</summary><p class="idea">'+fmt(r.idea)+'</p>'+img+lines(r.sol)+(r.answer?'<p class="ans"><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+'<button class="action" data-sol="'+r.id+'">Копировать решение</button></details>'+
+ '<details><summary>Идея и решение</summary><p class="idea">'+fmt(r.idea)+'</p>'+img+lines(r.sol)+(r.answer?'<p class="ans"><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+linkedMethods(r)+'<button class="action" data-sol="'+r.id+'">Копировать решение</button></details>'+
  '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Условие · LaTeX</button><button class="action" data-share="'+r.id+'">Ссылка</button><span class="code">'+r.id+'</span></div></article>'
 }
 const basket=$('#basket');
 function basketView(){
  const row=(id,i)=>{
  let r=edited.get(id);
- return '<li><div><b>'+esc(r.title)+'</b><small>'+esc(chapters[r.edition-1].short)+' · '+id+'</small></div>'+[-1,1,0].map((step,j)=>'<button data-move="'+step+'" data-at="'+i+'" aria-label="'+['Выше','Ниже','Удалить'][j]+' · '+esc(r.title)+'" '+(i+step<0||i+step>=sheet.length?'disabled':'')+'>'+['↑','↓','×'][j]+'</button>').join('')+'</li>'
+ return '<li><div><b>'+esc(r.title)+'</b><small>'+esc(chapters[r.edition-1]?.short||r.main)+' · '+id+'</small></div>'+[-1,1,0].map((step,j)=>'<button data-move="'+step+'" data-at="'+i+'" aria-label="'+['Выше','Ниже','Удалить'][j]+' · '+esc(r.title)+'" '+(i+step<0||i+step>=sheet.length?'disabled':'')+'>'+['↑','↓','×'][j]+'</button>').join('')+'</li>'
  };
- basket.innerHTML='<div class="basketHead"><h2>Подборка · '+sheet.length+'</h2><button data-close aria-label="Закрыть">×</button></div><p class="muted">'+(sheet.length?'Меняйте порядок стрелками. Ученик получит только условия.':'Добавляйте задачи из трёх тем с полным разбором. Порядок сохранится в этом браузере.')+'</p><ol>'+sheet.map(row).join('')+'</ol>'+
+ basket.innerHTML='<div class="basketHead"><h2>Подборка · '+sheet.length+'</h2><button data-close aria-label="Закрыть">×</button></div><p class="muted">'+(sheet.length?'Меняйте порядок стрелками. Ученик получит только условия.':'Добавляйте задачи из тем с полным разбором. Порядок сохранится в этом браузере.')+'</p><ol>'+sheet.map(row).join('')+'</ol>'+
  (sheet.length?'<div class="quick">'+['Условия','Решения'].map((s,i)=>'<div><button class="action primary" data-out="'+i+'">'+s+' · LaTeX</button> <button class="action" data-out="'+i+'" data-file="1">Скачать .tex</button></div>').join('')+'</div><p class="small">Копирование даёт список enumerate. Файлы рассчитаны на XeLaTeX, Times New Roman и русский язык.</p>':'')+'<div id="copymsg" role="status"></div>'
 }
 function sheetSync(){
@@ -154,7 +198,7 @@ document.addEventListener('click',e=>{
  if(d.down!==undefined)$('.bankHead').scrollIntoView();
  if(d.up!==undefined)scrollTo(0,0);
  if(d.ped!==undefined){$('#ped').open=true;$('#ped').scrollIntoView()}
- if(d.texTheory){const c=chapters.find(c=>c.section===+d.texTheory);clip(c.lessons.map(([name,body,proof])=>'\\subsection*{'+name+'}\n'+body+'\n\n'+proof).join('\n\n'))}
+ if(d.texTheory!==undefined){const c=chapters[+d.texTheory];clip(c.lessons.map(([name,body,proof])=>'\\subsection*{'+name+'}\n'+body+'\n\n'+proof).join('\n\n'))}
  if(d.share)clip(location.href.split('#')[0]+'#card/'+d.share);
  if(d.pick){
  const k=d.pick;if(sheet.includes(k))sheet.splice(sheet.indexOf(k),1);else sheet.push(k);
@@ -174,12 +218,12 @@ document.addEventListener('click',e=>{
  }
 });
 function single(){
- const r=edited.get(location.hash.split('/')[1]);
- return r?'<section class="read"><div class="breadcrumb">'+back+chev+courseLink(chapters[r.edition-1])+'</div>'+lessonCard(r,true)+toolbar()+'</section>':catalog()
+ const r=edited.get(canonicalId(location.hash.split('/')[1]));
+ return r?'<section class="read"><div class="breadcrumb">'+back+chev+courseLink({title:r.main})+'</div>'+lessonCard(r,true)+toolbar()+'</section>':catalog()
 }
 function planRef(x){
  const i={'5.7':0,'6.8':0,'8.8':0,'11.6':0,'6.1':1,'10.2':1,'10.8':1,'11.2':1,'9.6':2,'11.3':2}[x.grade+'.'+x.block];
- return i===undefined?'':'<p>'+courseLink(chapters[i])+'</p>'
+ return i===undefined?'':'<p>'+courseLink(chapters[i])+(i===2&&x.grade===11?' · '+courseLink(chapters[3]):'')+'</p>'
 }
 
 function catalog(){
@@ -198,7 +242,7 @@ function catalog(){
 const back='<a href="#topics">Каталог тем</a>';
 function theory(t){
  if(editions.has(t))return textbook(editions.get(t));
- const a=db.theory[t],s=list(t)[0].sec;
+ const a=db.theory[t],s=sectionsByTopic.get(t);
  return '<div class="breadcrumb">'+back+chev+'<a href="#topics/'+sections.indexOf(s)+'">'+esc(s)+'</a></div><h2 class="big">'+esc(t)+'</h2><div class="details"><h3>Теория</h3><p>'+fmt(a[0])+'</p><details><summary>Обоснование и комментарий преподавателю</summary><p>'+fmt(a[1])+'</p>'+(a[2]?'<p><strong>На занятии. </strong>'+fmt(a[2])+'</p>':'')+'</details></div>';
 }
 function mark(r){
@@ -315,7 +359,7 @@ document.addEventListener('click',e=>{
 sampleBox.onclose=()=>{sampleBody.innerHTML=''};
 
 function task(r,own){
- if(r.edition)return lessonCard(r,own);
+ if(r.reviewed)return lessonCard(r,own);
  const origin=r.refs.map(([name,detail,link,note])=>'<div class="ref"><a rel="noopener noreferrer" target="_blank" title="Открыть источник" href="'+esc(link)+'"><strong>'+esc(name)+'</strong> · '+esc(detail)+'</a>'+(note?'<div class="variant">'+esc(note)+'</div>':'')+'</div>').join('');
  const tag=own?'':'<a class="link" href="'+url(r.main)+'">'+esc(r.main)+'</a>';
  const related=r.extra.filter(t=>topics.includes(t)).slice(0,4).map(t=>'<a class="link" href="'+url(t)+'">'+esc(t)+'</a>').join(' · ');
@@ -331,15 +375,15 @@ function task(r,own){
 }
 function problems(mode){
  const q=norm(query.value), words=q.split(/\s+/),t=mode==='topic'?topics[idx()]:null;
- const rows=db.tasks.filter(r=>(!batch||[0,3,2,1,0][batch]===(r.batch||0))&&(!statusFilter||r.state===['','full','method','draft'][statusFilter])&&(mode!=='saved'||saved.has(r.id))&&(!t||r.main===t)&&(!level||level===r.level)&&(!source||r.refs.some(a=>a[0]===sources[source]))&&(!q||words.every(w=>norm([r.title,r.main,r.sec,r.id,r.q,r.hint,r.idea,r.author,...r.extra,r.edition?chapters[r.edition-1].keywords:'',...r.refs.map(x=>x[0]+' '+x[1]+' '+series(x[0]))].join(' ')).includes(w))));
- rows.sort((a,b)=>a.level-b.level||(t&&editions.has(t)?a.number-b.number:q?Number(!!b.edition)-Number(!!a.edition):0));
+ const rows=db.tasks.filter(r=>(!batch||[0,3,2,1,0,5][batch]===(r.batch||0))&&(!statusFilter||r.state===['','full','method','draft'][statusFilter])&&(mode!=='saved'||saved.has(r.id))&&(!t||r.main===t)&&(!level||level===r.level)&&(!source||r.refs.some(a=>a[0]===sources[source]))&&(!q||searchCard(r,words)));
+ rows.sort((a,b)=>a.level-b.level||(t&&editions.has(t)?a.number-b.number:q?Number(!!b.reviewed)-Number(!!a.reviewed):0));
  const title=q?'Результаты поиска':mode==='saved'?'Избранное':'Все задачи';
  const h=t?theory(t):(q&&mode!=='saved'?shelf(-1,q):'')+'<h2>'+title+'</h2>';
  const available=new Set(db.tasks.filter(r=>(mode!=='saved'||saved.has(r.id))&&(!t||r.main===t)).flatMap(r=>r.refs.map(x=>x[0])));
  const pick=available.size||source?'<select id="source" aria-label="Олимпиада">'+sources.map((s,i)=>i===0||available.has(s)||i===source?'<option value="'+i+'" '+(source===i?'selected':'')+'>'+esc(i===0?'Фильтр по олимпиаде':s)+'</option>':'').join('')+'</select>':'';
- const opts=editions.has(t)?'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>':'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('statusFilter',['Все материалы','С решением','Только приём','Черновики'],statusFilter,'Наличие решения')+select('batch',['Весь каталог','Из архива · 7 769','Подборка 3 000','Первая 1 000','Первые 163'],batch,'Подборка')+select('level',levels,level,'Сложность')+pick+'</div>';
+ const opts=editions.has(t)?'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>':'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('statusFilter',['Все материалы','С решением','Только приём','Черновики'],statusFilter,'Наличие решения')+select('batch',batchLabels,batch,'Подборка')+select('level',levels,level,'Сложность')+pick+'</div>';
  const empty=mode==='saved'&&!saved.size?'<p>Отмечайте задачи значком закладки. Они сохранятся в этом браузере.</p><a class="link" href="#tasks">Посмотреть задачи</a>':'<p>Задач по этим условиям пока нет.</p><button class="link" id="reset">Сбросить фильтры</button>';
- return '<section class="read">'+h+(mode==='saved'&&saved.size?'<p class="muted">Сохранено в этом браузере</p>':'')+opts+(rows.length?rows.slice(0,limit).map(r=>task(r,t)).join(''):'<div class="empty">'+empty+'</div>')+(rows.length>limit?'<div class="tagline"><button id="more" class="action primary">Показать ещё '+Math.min(rows.length-limit,15)+'</button><span class="small">Показано '+limit+' из '+rows.length+'</span></div>':'')+(editions.has(t)||rows.slice(0,limit).some(r=>r.edition)?toolbar():'')+'</section>';
+ return '<section class="read">'+h+(mode==='saved'&&saved.size?'<p class="muted">Сохранено в этом браузере</p>':'')+opts+(rows.length?rows.slice(0,limit).map(r=>task(r,t)).join(''):'<div class="empty">'+empty+'</div>')+(rows.length>limit?'<div class="tagline"><button id="more" class="action primary">Показать ещё '+Math.min(rows.length-limit,15)+'</button><span class="small">Показано '+limit+' из '+rows.length+'</span></div>':'')+(editions.has(t)||rows.slice(0,limit).some(r=>r.reviewed)?toolbar():'')+'</section>';
 }
 function plan(){
  const buttons=Array.from({length:7},(_,i)=>'<button data-grade="'+(i+5)+'" class="pill '+(grade===i+5?'on':'')+'">'+(i+5)+' класс</button>').join('');
