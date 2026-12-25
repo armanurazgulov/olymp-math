@@ -126,7 +126,7 @@
     const route=location.hash.slice(1).split('/')[0]||'topics';
     document.body.dataset.view=route;
     hero.classList.toggle('compact',route!=='topics');
-    hero.hidden=['sheet','test'].includes(route);
+    hero.hidden=['sheet','test','week'].includes(route);
     const layout=one('.layout',host);
     if(layout&&!layout.dataset.styled){decorateIndex(layout);layout.dataset.styled='1'}
     all('.task[id^="task-"]',host).forEach(decorateCard);

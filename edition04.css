@@ -1,0 +1,53 @@
+/* MathML has no scrolling viewport. Only the outside span can scroll horizontally. */
+body #main math,body dialog math,body .formula math{display:inline math;max-width:none;overflow:visible;padding:0;vertical-align:baseline;white-space:normal;line-height:normal;font-family:'Cambria Math','STIX Two Math',math}
+.math-run{max-width:100%;display:inline-block;vertical-align:middle;line-height:1.28;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;padding-block:.38em;margin-block:-.22em;overscroll-behavior-x:contain}
+.math-run:has(munder){padding-block:.82em}
+.math-run math{margin:0}.math-run:focus-visible{outline-offset:0}
+#zoom{max-width:96vw;padding:12px}dialog img,#zoom img{min-width:0;max-width:100%;height:auto}#zoom img{width:auto;cursor:zoom-in;margin-inline:auto}#zoom img.enlarged{min-width:max(175%,760px);max-width:unset;cursor:zoom-out}
+.module-back{display:inline-block;margin-bottom:16px}
+body .module{scroll-margin-top:10px}.mod-text{min-width:0}
+.w-tabs,.w-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:15px}
+.w-links .action,.w-tabs a{min-height:42px;display:inline-flex;align-items:center;justify-content:center}
+.w-links a.link{font-size:15px;margin-inline:6px}
+.w-links .action:not(.primary){border-color:#afd0c6;color:var(--green);font-weight:600}
+.w-tabs{width:min(100%,440px);padding:4px;background:#eff3ef;border-radius:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.w-tabs a{font:600 14px/1.2 var(--sans);color:var(--muted);padding:5px 3px;border-radius:7px;white-space:nowrap}
+.w-tabs a[aria-current]{background:white;box-shadow:0 1px 5px #25483421;color:var(--green)}
+.w-tabs a:hover{color:var(--ink);background:#fff}
+.w-title{color:var(--green);font-weight:650;font-size:18px;margin:17px 0 5px}
+.w-check{padding:13px 15px;background:#edf5f2;border-radius:7px;margin:18px 0 10px}
+.w-check b,.guide04 b,.point04 strong,.demo04 b{color:var(--green)}
+.w-check b{display:block;font-size:14px;margin-bottom:4px}
+.w-notes summary{padding:5px 0}
+.w-notes p,.guide04 p{font-size:15px}
+.guide04{position:static;background:#edf5f2;padding:14px 18px;margin:18px 0;border-radius:10px}
+.guide04 p+p{margin-top:7px}
+.statement-row .permanent-id{float:right;display:block;font:normal 12px/1.5 var(--sans);letter-spacing:.3px;color:#52686a;background:#edf2f0;padding:1px 6px;border-radius:4px;margin:5px 0 2px 10px}
+.sheet-page .point04{font:15px/1.55 var(--sans);white-space:pre-line;border-top:1px solid #d5e6de;margin-top:12px;padding-top:10px}
+.sheet-page .problem-group .teacher-proof>div>p{white-space:pre-line}
+.file-warning{color:#924323;border-left:3px solid #dfb194;padding:6px 12px;margin:10px 0}
+.demo04{padding:18px 22px;background:#fff;border-radius:12px;border:1px solid var(--line);margin:10px 0 16px}
+.demo04 p,.demo04 summary{margin:9px 0}
+.demo04 table{border-collapse:collapse;font-size:15px;color:var(--green);width:min(100%,425px);margin:20px auto}
+.demo04 th,.demo04 td{border:1px solid #c6dbd4;padding:6px 7px;text-align:center}.demo04 th{background:#edf5f2;font-weight:600}
+@media(max-width:740px){
+ body .module{scroll-margin-top:12px}.course-page article.module{padding:16px}.mod-id{display:none}.course-page .module-context{font-size:11px;letter-spacing:.45px}
+ .course-page .mod-text h3{margin:5px 0 9px;padding-top:0;font-size:24px}
+ .w-links,.w-tabs{margin-block:12px}.w-links .action{padding:8px 10px;font-size:14px}
+ .w-tabs a{font-size:13px}.w-links a.link{font-size:14px}.w-title{margin:10px 0 5px;font-size:17px}
+ .w-check{margin:11px 0}.course-page .mod-text p{line-height:1.43}.sheet-page .teacher-proof{padding:12px}
+ .demo04{padding:12px}.demo04 th,.demo04 td{padding:5px 2px;font-size:13px}
+ .statement-row .permanent-id{margin-left:6px;font-size:11px}.sheet-page .sheet-nav{gap:7px}.sheet-nav a{font-size:14px}.sheet-page .sheet-variants a{padding:7px 8px;font-size:14px}
+ .teacher-proof .math-run{max-width:100%}
+}
+@media(max-width:390px){.sheet-page{padding:13px}.sheet-page .statement-row{grid-template-columns:25px minmax(0,1fr)}.w-tabs a{font-size:12px}}
+@media print{.math-run{overflow:visible;max-width:none;white-space:normal}.sheet-page .permanent-id{font-size:8pt;border:0;background:none;color:#444;margin-top:3pt}.w-tabs,.file-warning,.module-back{display:none!important}.statement-row{orphans:3;widows:3}.guide04{padding:7pt}.guide04 p{font-size:11pt}.point04{font-size:11pt}}
+.sheet-page .fine04{font-size:14px;color:var(--muted);margin:10px 0;line-height:1.45}
+.jump04{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:15px 0;color:var(--muted);font-size:14px}
+.jump04 button{border:1px solid var(--line);border-radius:8px;min-width:36px;height:36px;color:var(--green);background:#fff;font-weight:600}
+.jump04 button:hover{border-color:var(--green);background:#eff7f3}
+.statement-row{scroll-margin-block-start:13px}.statement-row:focus{outline:none;background:#f6faf8}
+.w-notes .course-topics{margin-block:4px 12px}.sheet-page .teacher-proof .solution-figure{max-width:100%}
+@media print{.jump04,.fine04{display:none!important}.statement-row:focus{background:none}}
+.tour04{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin:15px 0;font-size:15px;padding:12px 0;border-bottom:1px solid var(--line)}.guide04 summary{font-weight:600}.guide04 p{margin:8px 0 0}.guide04{margin:14px 0;border:1px solid #d5e7de}.guide04:not([open]){background:white}
+@media(max-width:600px){.tour04{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;font-size:14px}.tour04 b{grid-column:span 2}.jump04{gap:4px}.jump04 button{min-width:32px}.guide04{padding:10px 12px}.guide04 summary{font-size:15px}}

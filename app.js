@@ -93,7 +93,7 @@ for(const [id,prefix] of Object.entries({"M-2676":"Для числовой по�
  if(!r||!r.q)throw Error('Missing context target '+id);
  r.q=prefix.trim()+' '+r.q.trim();
 }
-for(const r of db.tasks)if(r.q)edited.set(r.id,r);
+installEdition04(); for(const r of db.tasks)if(r.q)edited.set(r.id,r);
 const batchLabels=['Весь каталог',...['Из архива','Подборка','Первая подборка','Исходная подборка','Новые задачи'].map((name,i)=>name+' · '+db.tasks.filter(x=>(x.batch||0)===[3,2,1,0,5][i]).length.toLocaleString('ru-RU'))];
 const $=s=>document.querySelector(s), main=$('#main'), query=$('#query');
 const sections=Object.keys(db.groups),topics=Object.keys(db.theory);
@@ -101,7 +101,7 @@ const byTopic=new Map(topics.map(t=>[t,[]]));db.tasks.forEach(r=>byTopic.get(r.m
 for(const t of editions.keys())list(t).sort((a,b)=>a.number-b.number);
 const tasksIn=s=>db.tasks.filter(r=>r.sec===s);
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const fmt=s=>String(s||'').split('$').map((x,i)=>i%2?(pilotMath[x]||db.math[x]||solutionMath[x]||courseMath[x]||esc(x)):esc(x)).join('');
+const fmt=s=>String(s??'').split('$').map((x,i)=>i%2?mathInline(x):esc(x)).join('');
 const norm=s=>s.toLowerCase().replaceAll('ё','е').trim();
 const ntext=(n,one,two,many)=>n+' '+(n%100>=11&&n%100<=14?many:n%10===1?one:n%10>1&&n%10<5?two:many);
 const count=n=>ntext(n,'задача','задачи','задач');
@@ -165,7 +165,7 @@ function linkedMethods(r){
  return '<p class="small">Дополнительные методы · '+names.map(t=>'<a class="link" href="'+url(t)+'">'+esc(t)+'</a>').join(' · ')+'</p>';
 }
 function searchCard(r,words){
- const data=norm([r.title,r.main,r.sec,r.id,r.q,r.hint,r.idea,r.author,...r.extra,r.alias,...r.refs.map(x=>x[0]+' '+x[1]+' '+series(x[0]))].join(' '));
+ const data=norm([r.title,r.main,r.sec,r.id,r.q,r.personalHint,r.release?r.method:'',r.author,...r.extra,r.alias,...r.refs.map(x=>x[0]+' '+x[1]+' '+series(x[0]))].join(' '));
  return words.every(w=>{
   if(w==='ота')return r.main==='Основная теорема арифметики'||r.edition===2||(!r.reviewed&&/основн[а-я]+ теорем[а-я]* арифметики/.test(data));
   if(w==='imo')return r.refs.some(ref=>ref[0]==='Международная математическая олимпиада');
@@ -185,7 +185,7 @@ const courseLink = c=>'<a class="link" href="'+url(c.title)+'">'+esc(c.title)+' 
 const pickKey='olympmath-sheet-v1';
 let sheet=[];
 try{sheet=[...new Set(JSON.parse(localStorage.getItem(pickKey)||'[]').map(canonicalId))].filter(k=>edited.has(k))}catch{}
-const pickBtn=r=>'<button class="action pick" data-pick="'+r.id+'" aria-pressed="'+sheet.includes(r.id)+'">'+(sheet.includes(r.id)?'✓ В подборке':'+ В подборку')+'</button>';
+const pickBtn=r=>r.state==='draft'?'<span class="small">Не выдаётся · проверяем рисунок</span>':'<button class="action pick" data-pick="'+r.id+'" aria-pressed="'+sheet.includes(r.id)+'">'+(sheet.includes(r.id)?'✓ В подборке':'+ В подборку')+'</button>';
 const toolbar=()=>'<div class="bar"><button class="action primary" data-show-sheet>Подборка · '+sheet.length+'</button><button class="jump" data-up>К началу ↑</button></div>';
 function lines(s){
  return s.split('\n').map(l=>{
@@ -210,7 +210,7 @@ function lessonCard(r,own){
  const img=diagram(({'M-0154':'king','M-0157':'board','M-0148':'frame','A-05364':'area','A-05365':'compare','A-02990':'circle'})[r.id]);
  return '<article class="task clean" id="task-'+r.id+'"><div class="head">'+(own?'':courseLink(c))+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+
  '<h3 class="taskTitle"><span>'+num+'</span>'+esc(r.title)+'</h3>'+origin+(r.note?'<p class="small">'+esc(r.note)+'</p>':'')+'<div class="typed">'+lines(r.q)+'</div>'+
- '<details><summary>Подсказка</summary><p>'+fmt(r.hint)+'</p></details>'+
+ hintPanel(r)+
  '<details><summary>Идея и решение</summary><p class="idea">'+fmt(r.idea)+'</p>'+img+lines(r.sol)+(r.answer?'<p class="ans"><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+linkedMethods(r)+'<button class="action" data-sol="'+r.id+'">Копировать решение</button></details>'+
  '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Условие · LaTeX</button><button class="action" data-share="'+r.id+'">Ссылка</button><span class="code">'+r.id+'</span></div></article>'
 }
@@ -221,7 +221,7 @@ function basketView(){
  return '<li><div><b>'+esc(r.title)+'</b><small>'+esc(chapters[r.edition-1]?.short||r.main)+' · '+id+'</small></div>'+[-1,1,0].map((step,j)=>'<button data-move="'+step+'" data-at="'+i+'" aria-label="'+['Выше','Ниже','Удалить'][j]+' · '+esc(r.title)+'" '+(i+step<0||i+step>=sheet.length?'disabled':'')+'>'+['↑','↓','×'][j]+'</button>').join('')+'</li>'
  };
  basket.innerHTML='<div class="basketHead"><h2>Подборка · '+sheet.length+'</h2><button data-close aria-label="Закрыть">×</button></div><p class="muted">'+(sheet.length?'Меняйте порядок стрелками. Ученик получит только условия.':'Добавляйте задачи кнопкой «В подборку». Для рисунков условия и печатных решений в LaTeX добавляются ссылки. Порядок сохранится в этом браузере.')+'</p><ol>'+sheet.map(row).join('')+'</ol>'+
- (sheet.length?'<div class="quick">'+['Условия','Решения'].map((s,i)=>'<div><button class="action primary" data-out="'+i+'">'+s+' · LaTeX</button> <button class="action" data-out="'+i+'" data-file="1">Скачать .tex</button></div>').join('')+'</div><p class="small">Копирование даёт список enumerate. Файлы рассчитаны на XeLaTeX, Times New Roman и русский язык.</p>':'')+'<div id="copymsg" role="status"></div>'
+ (sheet.length?'<div class="quick">'+['Условия','Решения'].map((s,i)=>'<div><button class="action primary" data-out="'+i+'">'+s+' · LaTeX</button> <button class="action" data-out="'+i+'" data-file="1">Скачать .tex</button></div>').join('')+'</div>'+texWarning(sheet,true)+'<p class="small">Копирование даёт список enumerate. Файлы рассчитаны на XeLaTeX, Times New Roman и русский язык.</p>':'')+'<div id="copymsg" role="status"></div>'
 }
 function sheetSync(){
  try{localStorage.setItem(pickKey,JSON.stringify(sheet))}catch{notice('Подборка доступна до обновления')}
@@ -234,11 +234,11 @@ function output(sol,file,ids=sheet){
  const web='https://armanurazgulov.github.io/olymp-math/\\#card/'+r.id;
  const question=texProse((r.context?r.context+' ':'')+r.q)+((r.scanRequired||r.art?.length||r.fig)?' \\href{'+web+'}{[Рисунок]}':'');
  const solution=r.condition&&!r.reviewed?(texProse(r.textSolution)||'\\href{'+web+'}{Открыть печатный разбор}'):(r.state==='full'?texProse(r.sol):'Полный разбор пока не добавлен.');
- return '\\item '+(sol?'\\textbf{'+id+'.} '+solution+(r.figure&&r.release?'\n\\begin{center}\n'+solutionFigures[r.figure][1]+'\n\\end{center}\n':'')+(r.answer?'\n\\textbf{Ответ.} '+texProse(r.answer):''):question)
+ return '\\item '+(sol?'\\textbf{'+id+'.} '+solution+drawTex04(r,file,web)+(r.answer?'\n\\textbf{Ответ.} '+texProse(r.answer):''):question)
  }).join('\n\n');
  const body='\\begin{enumerate}\n'+entries+'\n\\end{enumerate}';
  if(!file)return body;
- return ['\\documentclass[a4paper,14pt]{extarticle}','\\usepackage{fontspec,polyglossia}','\\setmainlanguage{russian}','\\setmainfont{Times New Roman}','\\newfontfamily\\cyrillicfont{Times New Roman}','\\usepackage[top=1cm,bottom=2cm,left=0.5cm,right=1cm]{geometry}','\\usepackage{amsmath,amssymb,setspace,tikz,hyperref}','\\setstretch{1.3}','\\pagestyle{empty}','\\hyphenpenalty=10000','\\emergencystretch=3em','\\begin{document}',sol?'\\centerline{\\textbf{Решения}}':'',body,'\\end{document}'].join('\n')
+ return latexDocument04(body,sol);
 }
 async function clip(text){
  try{await navigator.clipboard.writeText(text);if(basket.open)$('#copymsg').textContent='Скопировано';else notice('Скопировано')}
@@ -298,7 +298,7 @@ const back='<a href="#topics">Каталог тем</a>';
 function theory(t){
  if(editions.has(t))return textbook(editions.get(t));
  const a=db.theory[t],s=sectionsByTopic.get(t);
- return '<div class="breadcrumb">'+back+chev+'<a href="#topics/'+sections.indexOf(s)+'">'+esc(s)+'</a></div><h2 class="big">'+esc(t)+'</h2><div class="details"><h3>Теория</h3><p>'+fmt(a[0])+'</p><details><summary>Обоснование и комментарий преподавателю</summary><p>'+fmt(a[1])+'</p>'+(a[2]?'<p><strong>На занятии. </strong>'+fmt(a[2])+'</p>':'')+'</details></div>';
+ return '<div class="breadcrumb">'+back+chev+'<a href="#topics/'+sections.indexOf(s)+'">'+esc(s)+'</a></div><h2 class="big">'+esc(t)+'</h2>'+theory04(t)+'<div class="details"><h3>Теория</h3><p>'+fmt(a[0])+'</p><details><summary>Обоснование и комментарий преподавателю</summary><p>'+fmt(a[1])+'</p>'+(a[2]?'<p><strong>На занятии. </strong>'+fmt(a[2])+'</p>':'')+'</details></div>';
 }
 function mark(r){
  const ok=saved.has(r.id),txt=ok?'Убрать из избранного':'В избранное';
@@ -363,13 +363,13 @@ function photoCard(r,tag,related){
  const refs=r.refs.map(([nm,info,link,note])=>'<div class="ref"><strong>'+esc(nm)+'</strong>'+(info?' · '+esc(info):'')+(note?'<div class="variant">'+esc(note)+'</div>':'')+'</div>').join('');
  const scan=(src,alt)=>'<img decoding="async" class="scan pending" alt="'+esc(alt)+'" data-pic="'+esc(src)+'">';
  const support=(r.needs||[]).map(id=>db.tasks.find(x=>x.id===id)).filter(Boolean).map(item=>item.reviewed?'<p><a class="link" href="#card/'+item.id+'">Опорная задача · '+esc(item.title)+'</a></p>':'<details class="lemma"><summary>Опорная задача '+esc(item.id)+' · '+esc(item.main)+'</summary>'+(item.typed?'<p>'+fmt(item.q)+'</p>':'')+scan(item.condition,'Условие '+item.id)+'<details><summary>Показать её решение</summary>'+scan(item.solution,'Решение '+item.id)+'</details></details>').join('');
- const caption=({opening:'Первый шаг',method:'Приём темы',book:'Подсказка автора'})[r.method]||'Подсказка';
+ const caption=r.method==='opening'?'Первый шаг':r.method==='book'?'Подсказка автора':'Подсказка';
  const buttons=(src,sol)=>'<button class="action" data-image="'+src+'">'+ico('M9 9h12v12H9zM3 16H3V3h13v2')+'Копировать '+(sol?'решение':'условие')+'</button><button class="action" data-dl="'+src+'">Скачать PNG</button>';
  const image=scan(r.condition,'Исходное условие '+r.id);
  const original=r.scanRequired||!r.typed?image:'<details class="original"><summary>Скан условия</summary>'+image+'</details>';
  return '<article class="task batch photo" id="task-'+r.id+'"><div class="head">'+tag+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+refs+(r.context?'<p class="precond">'+fmt(r.context)+'</p>':'')+
  (r.typed?'<p class="textline">'+fmt(r.q)+'</p>':'')+(r.scanNote?'<p class="scan-note">'+fmt(r.scanNote)+'</p>':'')+original+
- '<details><summary>'+caption+'</summary><p>'+fmt(r.hint)+'</p></details><details><summary>Решение</summary>'+scan(r.solution,'Разбор задачи '+r.id)+support+(r.textSolution?'<p>'+fmt(r.textSolution)+'</p>':'')+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+'<div class="tools">'+buttons(r.solution,true)+'</div></details><div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Условие · LaTeX</button><button class="action" data-share="'+r.id+'">Ссылка</button><button class="action" data-dl="'+esc(r.condition)+'">Скачать скан</button><span class="code">'+r.id+'</span></div></article>'
+ hintPanel(r,caption)+'<details><summary>Решение</summary>'+scan(r.solution,'Разбор задачи '+r.id)+support+(r.textSolution?'<p>'+fmt(r.textSolution)+'</p>':'')+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+'<div class="tools">'+buttons(r.solution,true)+'</div></details><div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Условие · LaTeX</button><button class="action" data-share="'+r.id+'">Ссылка</button><button class="action" data-dl="'+esc(r.condition)+'">Скачать скан</button><span class="code">'+r.id+'</span></div></article>'
 }
 async function asPNG(key){
  const img=new Image();img.src=await loadPicture(key);await img.decode();
@@ -390,8 +390,8 @@ document.addEventListener('click',async e=>{
  catch{try{downloadPNG(await binary,key);notice('Сохранено в PNG.')}catch{notice('Не удалось получить рисунок.')}}
 });
 const zoom=$('#zoom');
-document.addEventListener('click',e=>{if(e.target.matches('img.scan')){const i=zoom.querySelector('img');i.src=e.target.src;i.alt=e.target.alt;zoom.showModal();zoom.scrollTop=0;zoom.scrollLeft=0}});
-zoom.onclick=e=>{if(e.target===zoom||e.target.matches('button'))zoom.close()};
+document.addEventListener('click',e=>{if(e.target.matches('img.scan')){const i=zoom.querySelector('img');i.src=e.target.src;i.alt=e.target.alt;i.classList.remove('enlarged');i.title='Нажмите, чтобы изменить масштаб';zoom.showModal();zoom.scrollTop=0;zoom.scrollLeft=0}});
+zoom.onclick=e=>{if(e.target===zoom||e.target.matches('button'))zoom.close();else if(e.target.matches('img')){e.target.classList.toggle('enlarged');zoom.scrollLeft=0;zoom.scrollTop=0}};
 
 
 function solutionPreview(r){
@@ -408,7 +408,7 @@ function workedCard(r,tag,related,refs,art){
  return '<article class="task batch archive worked" id="task-'+r.id+'"><div class="head">'+tag+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+
  '<div class="kind full">'+(r.type?'Теория · ':'')+'С решением · выпуск 0'+r.release+' <span>До вычитки</span></div>'+refs+
  '<p class="textline">'+fmt(r.q)+'</p>'+art+changes+
- '<details><summary>Идея</summary><p class="idea">'+fmt(r.method)+'</p>'+methods+'</details>'+
+ hintPanel(r)+methods+
  '<details class="proof-body"><summary>Решение'+(r.figure?' с чертежом':'')+'</summary>'+fig+'<p class="textline">'+fmt(r.sol)+'</p>'+answer+info+
  '<button class="action" data-sol="'+r.id+'">Скопировать решение</button></details>'+
  '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Условие · LaTeX</button><button class="action" data-share="'+r.id+'">Ссылка</button><span class="code">'+r.id+'</span></div></article>';
@@ -421,12 +421,12 @@ function archiveCard(r,tag,related){
  const art=(r.art||[]).map((src,i)=>'<div class="art"><img decoding="async" class="scan pending" alt="Рисунок '+(i+1)+'" data-pic="'+esc(src)+'"><button class="action" data-dl="'+src+'">Скачать рисунок</button></div>').join('');
  if(r.release)return workedCard(r,tag,related,refs,art);
  const draft=r.state==='draft', full=r.state==='full';
- const label=draft?'Черновик · требуется проверка':full?(r.kind==='Вычисление'?'Решение · автоматическое вычисление':'С решением'):'Приём темы · без решения';
+ const label=draft?'Черновик · требуется проверка':full?(r.kind==='Вычисление'?'Решение · автоматическое вычисление':r.kind==='Разбор до вычитки'?'С решением · до вычитки':'С решением'):'Без полного решения';
  const answer=r.answer?'<p class="ans"><b>Ответ. </b>'+fmt(r.answer)+'</p>':'';
  const reveal=r.sol?'<details><summary>'+(draft?'Открыть непроверенный разбор':'Решение')+'</summary><p class="textline">'+fmt(r.sol)+'</p>'+answer+'</details>':answer;
  const example=r.example?'<p><button class="sampleLink" data-sample="'+r.example+'">Пример с решением по теме · '+esc(r.example)+' ↗</button></p>':'';
  return '<article class="task batch archive" id="task-'+r.id+'"><div class="head">'+tag+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div><div class="kind '+r.state+'">'+label+'</div>'+refs+(r.context?'<p class="precond">'+fmt(r.context)+'</p>':'')+'<p class="textline">'+fmt(r.q)+'</p>'+art+
- '<details><summary>'+(full&&r.kind==='Редакторское решение'?'Подсказка':'Приём темы')+'</summary><p>'+fmt(r.hint)+'</p>'+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+'</details>'+reveal+example+'<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Скопировать условие</button>'+(full?'<button class="action" data-sol="'+r.id+'">Скопировать решение</button>':'')+'<span class="code">'+r.id+'</span></div></article>'
+ hintPanel(r)+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+reveal+example+'<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Скопировать условие</button>'+(full?'<button class="action" data-sol="'+r.id+'">Скопировать решение</button>':'')+'<span class="code">'+r.id+'</span></div></article>'
 }
 const sampleBox=$('#sample'),sampleBody=$('#sampleBody');
 document.addEventListener('click',e=>{
@@ -440,7 +440,7 @@ document.addEventListener('click',e=>{
 sampleBox.onclose=()=>{sampleBody.innerHTML=''};
 
 function task(r,own){
- if(r.reviewed)return lessonCard(r,own);
+ if(r.editorial04)return card04(r,own); if(r.reviewed)return lessonCard(r,own);
  const origin=r.refs.map(([name,detail,link,note])=>'<div class="ref"><a rel="noopener noreferrer" target="_blank" title="Открыть источник" href="'+esc(link)+'"><strong>'+esc(name)+'</strong> · '+esc(detail)+'</a>'+(note?'<div class="variant">'+esc(note)+'</div>':'')+'</div>').join('');
  const tag=own?'':'<a class="link" href="'+url(r.main)+'">'+esc(r.main)+'</a>';
  const related=r.extra.filter(t=>topics.includes(t)).slice(0,4).map(t=>'<a class="link" href="'+url(t)+'">'+esc(t)+'</a>').join(' · ');
@@ -449,7 +449,7 @@ function task(r,own){
  const fig=r.fig?'<div class="drawing">'+r.fig+'</div>':'';
  return '<article class="task" id="task-'+r.id+'"><div class="head">'+tag+ '<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div><h3 class="taskTitle">'+esc(r.title)+'</h3>'+origin+
  '<div class="statement '+(fig?'hasFig':'')+'"><p class="question">'+fmt(r.q)+'</p>'+fig+'</div>'+
- '<details><summary>Подсказка</summary><p>'+fmt(r.hint)+'</p></details><details><summary>Идея и решение</summary><p class="idea">'+fmt(r.idea)+'</p>'+steps(r.sol)+(r.proofFig?'<div class="drawing">'+r.proofFig+'</div>':'')+(r.answer?'<p class="ans"><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+(r.alt?'<div class="other"><strong>'+esc(r.altlabel||'Другой способ')+'</strong>'+steps(r.alt)+'</div>':'')+
+ hintPanel(r)+'<details><summary>Идея и решение</summary><p class="idea">'+fmt(r.idea)+'</p>'+steps(r.sol)+(r.proofFig?'<div class="drawing">'+r.proofFig+'</div>':'')+(r.answer?'<p class="ans"><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+(r.alt?'<div class="other"><strong>'+esc(r.altlabel||'Другой способ')+'</strong>'+steps(r.alt)+'</div>':'')+
  (r.prereq?'<p class="small">Что нужно знать · '+fmt(r.prereq)+'</p>':'')+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+
  (r.author?'<p class="small">Автор задачи · '+esc(r.author)+'</p>':'')+'</details>'+
  '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">'+ico('M9 9h12v12H9zM5 16H3V3h13v2')+'Скопировать условие</button><button class="action" data-sol="'+r.id+'">Скопировать решение</button><span class="code">'+r.id+'</span></div></article>';
@@ -457,25 +457,25 @@ function task(r,own){
 function matchesStatus(r){
  switch(statusFilter){
  case 1:return r.state==='full';
- case 2:return r.state==='method';
+ case 2:return r.state!=='full';
  case 3:return r.state==='draft';
  case 4:return !!r.release;
  case 5:return !!r.release&&!!r.figure;
  case 6:return r.release===3;
  case 7:return !!r.typed;
- case 8:return r.refs.some(ref=>ref[0]==='Международная математическая олимпиада');
+ case 9:return r.kind==='Разбор до вычитки'; case 10:return !!r.editorial04; case 11:return needsScan(r); case 8:return r.refs.some(ref=>ref[0]==='Международная математическая олимпиада');
  default:return true;
  }
 }
 function problems(mode){
  const q=norm(query.value), words=q.split(/\s+/),t=mode==='topic'?topics[idx()]:null;
- const rows=db.tasks.filter(r=>(!batch||[0,3,2,1,0,5][batch]===(r.batch||0))&&matchesStatus(r)&&(mode!=='saved'||saved.has(r.id))&&(!t||r.main===t)&&(!level||level===r.level)&&(!source||r.refs.some(a=>a[0]===sources[source]))&&(!q||searchCard(r,words)));
+ const rows=db.tasks.filter(r=>(r.state!=='draft'||statusFilter===3||mode==='saved'||q===norm(r.id))&&(!batch||[0,3,2,1,0,5][batch]===(r.batch||0))&&matchesStatus(r)&&(mode!=='saved'||saved.has(r.id))&&(!t||r.main===t)&&(!level||level===r.level)&&(!source||r.refs.some(a=>a[0]===sources[source]))&&(!q||searchCard(r,words)));
  rows.sort((a,b)=>a.level-b.level||(t&&editions.has(t)?(a.number??Infinity)-(b.number??Infinity):q?Number(!!b.reviewed)-Number(!!a.reviewed):0));
- const title=q?'Результаты поиска':mode==='saved'?'Избранное':statusFilter===4?'Новые разборы':statusFilter===5?'Новые разборы с чертежами':statusFilter===6?'Разборы · выпуск 03':statusFilter===7?'Оцифрованные условия':statusFilter===8?'IMO и шорт-лист':'Все задачи';
+ const title=q?'Результаты поиска':mode==='saved'?'Избранное':statusFilter===4?'Новые разборы':statusFilter===5?'Новые разборы с чертежами':statusFilter===6?'Разборы · выпуск 03':statusFilter===7?'Оцифрованные условия':statusFilter===8?'IMO и шорт-лист':statusFilter===9?'До вычитки':statusFilter===10?'Новые редакции':statusFilter===11?'Решения в сканах':statusFilter===2?'Без полного решения':'Все задачи';
  const h=t?theory(t):(q&&mode!=='saved'?shelf(-1,q):'')+'<h2>'+title+'</h2>';
  const available=new Set(db.tasks.filter(r=>(mode!=='saved'||saved.has(r.id))&&(!t||r.main===t)).flatMap(r=>r.refs.map(x=>x[0])));
  const pick=available.size||source?'<select id="source" aria-label="Олимпиада">'+sources.map((s,i)=>i===0||available.has(s)||i===source?'<option value="'+i+'" '+(source===i?'selected':'')+'>'+esc(i===0?'Фильтр по олимпиаде':s)+'</option>':'').join('')+'</select>':'';
- const opts=editions.has(t)?'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>':'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('statusFilter',['Все материалы','С решением','Только приём','Черновики','Все новые разборы','Новые с чертежом','Выпуск 03','Оцифрованные условия','IMO и шорт-лист'],statusFilter,'Наличие решения')+select('batch',batchLabels,batch,'Подборка')+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>';
+ const opts=editions.has(t)?'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>':'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('statusFilter',['Все материалы','С решением','Без полного решения','Черновики','Все новые разборы','Новые с чертежом','Выпуск 03','Оцифрованные условия','IMO и шорт-лист','До вычитки','Новые редакции','Решение сканом'],statusFilter,'Наличие решения')+select('batch',batchLabels,batch,'Подборка')+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>';
  const empty=mode==='saved'&&!saved.size?'<p>Отмечайте задачи значком закладки. Они сохранятся в этом браузере.</p><a class="link" href="#tasks">Посмотреть задачи</a>':'<p>Задач по этим условиям пока нет.</p><button class="link" id="reset">Сбросить фильтры</button>';
  return '<section class="read">'+h+(mode==='saved'&&saved.size?'<p class="muted">Сохранено в этом браузере</p>':'')+opts+(rows.length?rows.slice(0,limit).map(r=>task(r,t)).join(''):'<div class="empty">'+empty+'</div>')+(rows.length>limit?'<div class="tagline"><button id="more" class="action primary">Показать ещё '+Math.min(rows.length-limit,15)+'</button><span class="small">Показано '+limit+' из '+rows.length+'</span></div>':'')+(editions.has(t)||rows.slice(0,limit).some(r=>r.reviewed)?toolbar():'')+'</section>';
 }
@@ -490,17 +490,17 @@ function notice(msg){clearTimeout(timer);$('#notice').textContent=msg;timer=setT
 function draw(){
  const p=query.value.trim()&&page()!=='saved'?'search':page();
  $('#total').textContent=saved.size;
- $('#hero').hidden=['plan','topic','card'].includes(page());
- document.querySelectorAll('header a:not(.logo)').forEach(a=>a.classList.toggle('active',a.hash==='#'+(p==='topic'?'topics':p==='search'?'tasks':['sheet','test'].includes(p)?'plan':p)));
- main.innerHTML=p==='card'?single():['sheet','test'].includes(p)?assignment():p==='plan'?plan():['tasks','saved','topic','search'].includes(p)?problems(p):catalog();
- watchImages();
+ $('#hero').hidden=['plan','topic','card','week','sheet','test'].includes(page());
+ document.querySelectorAll('header a:not(.logo)').forEach(a=>a.classList.toggle('active',a.hash==='#'+(p==='topic'?'topics':p==='search'?'tasks':['sheet','test','week'].includes(p)?'plan':p)));
+ main.innerHTML=p==='card'?single():['sheet','test','week'].includes(p)?assignment():p==='plan'?plan():['tasks','saved','topic','search'].includes(p)?problems(p):catalog();
+ decorate04(p);watchImages();
  document.title=(main.querySelector('h2')?.textContent&&p!=='topics'?main.querySelector('h2').textContent:'Олимпиадная математика')+' · ОлимпМат';
 }
 function reset(){level=source=0;limit=15;query.value='';draw()}
 function routeFilter(){
- return location.hash==='#tasks/new'?4:location.hash==='#tasks/figures'?5:location.hash==='#tasks/03'?6:location.hash==='#tasks/text'?7:location.hash==='#tasks/imo'?8:0;
+ return location.hash==='#tasks/new'?4:location.hash==='#tasks/figures'?5:location.hash==='#tasks/03'?6:location.hash==='#tasks/text'?7:location.hash==='#tasks/imo'?8:location.hash==='#tasks/proof'?9:location.hash==='#tasks/04'?10:location.hash==='#tasks/scans'?11:0;
 }
-function navigate(){if(basket.open)basket.close();rememberCourse();batch=0;statusFilter=routeFilter();reset();scrollTo(0,0);toModule()}
+function navigate(){if(basket.open)basket.close();if(sampleBox.open)sampleBox.close();if(zoom.open)zoom.close();rememberCourse();batch=0;statusFilter=routeFilter();if(restoreList04())return;reset();scrollTo(0,0);toModule()}
 addEventListener('hashchange',navigate);
 query.oninput=()=>{limit=15;draw()};
 document.addEventListener('keydown',e=>{
@@ -512,7 +512,7 @@ document.addEventListener('change',e=>{
  if(id==='section'){location.hash='topics'+(v?'/'+(v-1):'');return}
  if(id==='statusFilter'){
  statusFilter=v;
- if(page()==='tasks')history.replaceState(null,'',v===4?'#tasks/new':v===5?'#tasks/figures':v===6?'#tasks/03':v===7?'#tasks/text':v===8?'#tasks/imo':'#tasks');
+ if(page()==='tasks')history.replaceState(null,'',v===4?'#tasks/new':v===5?'#tasks/figures':v===6?'#tasks/03':v===7?'#tasks/text':v===8?'#tasks/imo':v===9?'#tasks/proof':v===10?'#tasks/04':v===11?'#tasks/scans':'#tasks');
 }else if(id==='batch')batch=v;else if(id==='source')source=v;else if(id==='level')level=v;else if(id==='freq')freq=v+1;else if(id==='route')advanced=!!v;else return;
  if(id==='freq'||id==='route')setCourse();limit=15;draw();$('#'+id)?.focus({preventScroll:true})
 });
@@ -522,8 +522,8 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if(b.id==='reset'){batch=statusFilter=0;if(page()==='tasks')history.replaceState(null,'','#tasks');reset()};
- if(b.id==='more'){limit+=15;draw()}
- if(d.grade){grade=+d.grade;setCourse();draw()}
+ if(b.id==='more'){const old=limit,opened=rememberOpen04();limit+=15;draw();reopen04(opened);document.querySelectorAll('.task')[old]?.querySelector('a,button')?.focus({preventScroll:true})}
+ if(d.grade){grade=+d.grade;setCourse(true);draw()}
  if(d.save){
  const id=d.save;
  if(saved.has(id))saved.delete(id);else saved.add(id);
@@ -533,7 +533,7 @@ document.addEventListener('click',async e=>{
  }
  if(d.copy||d.sol){
  const r=db.tasks.find(x=>x.id===(d.copy||d.sol));
- const value=d.copy?(r.context?r.context+' ':'')+r.q:r.sol+(r.alt?'\n\nДругой способ. '+r.alt:'')+(r.answer?'\nОтвет. '+r.answer:'');
+ const value=d.copy?(r.context?r.context+' ':'')+r.q:(r.textSolution||r.sol)+(r.alt?'\n\nДругой способ. '+r.alt:'')+(r.answer?'\nОтвет. '+r.answer:'');
  try{await navigator.clipboard.writeText(value);notice('Скопировано')}catch{prompt('Скопируйте текст',value)}
  }
 });
