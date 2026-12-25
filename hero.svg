@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 276" role="img" aria-labelledby="title description" fill="none">
+  <title id="title">Высота прямоугольного треугольника</title>
+  <desc id="description">Из прямого угла B опущена высота BH на диаметр AC. Из подобия треугольников следует, что квадрат BH равен произведению AH и HC.</desc>
+  <defs>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse" x="11" y="20"><circle cx="0" cy="0" r="1.25" fill="#BCEBE0" opacity=".42"/></pattern>
+    <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".23" stop-color="white"/><stop offset=".80" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+    <mask id="paper"><rect width="520" height="276" fill="url(#fade)"/></mask>
+    <linearGradient id="wash" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8AE9CC" stop-opacity=".29"/><stop offset="1" stop-color="#8AE9CC" stop-opacity=".035"/></linearGradient>
+  </defs>
+  <g mask="url(#paper)">
+    <rect width="520" height="276" fill="url(#grid)"/>
+    <g stroke="#98CFC8" stroke-opacity=".44" stroke-width="1" stroke-dasharray="4 6">
+      <path d="M22 196H501M165 14V251M68 266L191 20M69 24L493 236"/>
+      <circle cx="258" cy="196" r="155"/>
+    </g>
+  </g>
+  <path d="M103 196A155 155 0 0 1 413 196" stroke="#95D5C9" stroke-width="1.45"/>
+  <path d="M103 196L165 72V196Z" fill="#FFC272" fill-opacity=".26"/>
+  <path d="M165 72L413 196H165Z" fill="url(#wash)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M103 196L165 72L413 196Z" stroke="#FAF9F1" stroke-width="2.55"/>
+    <path d="M165 72V196" stroke="#FFBE6A" stroke-width="2.55"/>
+    <path d="M159 84L171 90 177 78" stroke="#FAF9F1" stroke-width="1.45"/>
+    <path d="M165 183H178V196" stroke="#FFBE6A" stroke-width="1.45"/>
+    <path d="M118 166A33.54 33.54 0 0 1 136.54 196M165 103A31 31 0 0 0 192.73 85.86" stroke="#FFBE6A" stroke-width="1.7"/>
+  </g>
+  <g fill="#FAF9F1"><circle cx="103" cy="196" r="4.3"/><circle cx="165" cy="72" r="4.3"/><circle cx="413" cy="196" r="4.3"/></g>
+  <circle cx="165" cy="196" r="4.3" fill="#FFBE6A"/>
+  <g font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="21" fill="#FAF9F1" text-anchor="middle">
+    <text x="89" y="215">A</text><text x="151" y="57">B</text><text x="427" y="215">C</text>
+    <text x="165" y="221" fill="#FFBE6A">H</text>
+    <text x="259" y="252" fill="#B5E5D7" font-size="23">BH² = AH · HC</text>
+  </g>
+</svg>

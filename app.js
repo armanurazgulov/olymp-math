@@ -1,7 +1,11 @@
 'use strict';
 if(typeof workedExamples==='undefined'||Object.keys(workedExamples).length!==2897||
  typeof solutionMath==='undefined'||Object.keys(solutionMath).length!==8423||
- typeof solutionFigures==='undefined'||Object.keys(solutionFigures).length!==177||
+ typeof solutionFigures==='undefined'||Object.keys(solutionFigures).length!==199||
+ typeof typedArchive==='undefined'||Object.keys(typedArchive).length!==4232||
+ typeof moreSolutions==='undefined'||Object.keys(moreSolutions).length!==921||
+ typeof courseMath==='undefined'||Object.keys(courseMath).length!==9674||
+ !window.omSheets||!window.omPractice||!window.olympRoadmap||typeof courseView==='undefined'||
  typeof db==='undefined'||db.tasks.length!==11932||Object.keys(db.math).length!==9192||Object.keys(packIndex).length!==8598){
  document.querySelector('#main').innerHTML='<p>Не удалось загрузить весь каталог. Проверьте подключение и <a href="./index.html">откройте его заново</a>.</p>';
  throw new Error('Incomplete catalog');
@@ -48,6 +52,24 @@ for(const [id,x] of Object.entries(workedExamples)){
   kind:'Разбор до вычитки',example:null});
  edited.set(id,r);
 }
+for(const [id,x] of Object.entries(moreSolutions)){
+ let r=indexTasks.get(id);
+ if(!r){
+  r={id,refs:[],batch:5,extra:[],title:x.title||'Задача '+id,level:x.level};
+  db.tasks.push(r);indexTasks.set(id,r);
+ }
+ const topic=x.main||r.main,sec=sectionsByTopic.get(topic);
+ if(!sec||r.state==='full'||!x.sol||!x.method)throw Error('Missing or duplicate solution '+id);
+ const originalQ=x.q&&r.q&&x.q!==r.q?r.q:'';
+ Object.assign(r,x,{main:topic,sec,originalQ,release:3,extra:r.extra.filter(t=>t!==topic),hint:x.method,idea:x.method,
+  answer:x.answer||'',note:x.note||'',state:'full',kind:'Разбор до вычитки',example:null});
+ edited.set(id,r);
+}
+for(const [id,x] of Object.entries(typedArchive)){
+ const r=indexTasks.get(id);
+ if(!r||r.reviewed||!r.condition)continue;
+ Object.assign(r,{q:x.q,typed:true,scanRequired:!!x.art,scanNote:x.note||''});
+}
 for(const r of db.tasks){
  if(r.example&&indexTasks.get(r.example)?.main!==r.main)r.example=null;
 }
@@ -60,6 +82,18 @@ for(const [id,k] of sameTask){
  dst.alias+=' '+id;
 }
 db.tasks=db.tasks.filter(r=>!sameTask.has(r.id));
+for(const id of ['A-04531','A-08644']){
+ const r=indexTasks.get(id);
+ if(!r.sol.startsWith(r.hint))r.sol=r.hint+' '+r.sol;
+}
+const six=indexTasks.get('A-06239');
+six.q=six.q.replace('преподают по два предмета из шести.', 'преподают по два предмета. Шесть предметов — география, французский язык, биология, математика, английский язык и история — распределены между ними без повторений.');
+for(const [id,prefix] of Object.entries({"M-2676":"Для числовой последовательности $(x_k)$ положим $\\Delta x_k=x_{k+1}-x_k$. Оператор $\\Delta^n$ означает $n$ последовательных применений этой операции. Здесь $C_n^l$ — число сочетаний из $n$ по $l$.","M-2678":"Зафиксируем шаг $h$. Первая разность функции равна $\\Delta_h f(x)=f(x+h)-f(x)$. Каждую следующую разность получаем, применяя ту же операцию к предыдущей.","A-06079":"На острове живут только рыцари, которые всегда говорят правду, и лжецы, которые всегда лгут.","A-06075":"Рыцари всегда говорят правду, лжецы всегда лгут.","A-04929":"Рассматривается простой неориентированный граф без петель и кратных рёбер. В каждом пункте перечислены степени всех его вершин.","A-09752":"Показатель числа $a$ по модулю $n$ — это наименьшее натуральное $t$, для которого $a^t\\equiv1\\pmod n$.","A-06703":"Разрешается записывать несколько семёрок подряд как одно число.","A-05466":"Все слова на доске различны. Предложения с разным порядком слов считаются разными.","A-02712":"Банк удерживает комиссию сразу при выдаче кредита.","A-06050":"Среди монет ровно одна фальшивая.","M-2640":"Рассматриваются функции $f:\\mathbb R\\to\\mathbb R$. Уравнение должно выполняться для каждого действительного $x$.","A-10062":"Пусть $n$ — положительное целое число.","A-09975":"Пусть $n$ — положительное целое число.","M-2441":"Числа Фибоначчи заданы равенствами $F_0=0$, $F_1=1$, $F_{k+2}=F_{k+1}+F_k$ при $k\\ge0$. Равенство понимается как тождество формальных степенных рядов.","M-2444":"Числа Фибоначчи заданы равенствами $F_0=0$, $F_1=1$, $F_{k+2}=F_{k+1}+F_k$ при $k\\ge0$.","M-2440":"Числа Фибоначчи заданы равенствами $F_0=0$, $F_1=1$, $F_{k+2}=F_{k+1}+F_k$ при $k\\ge0$.","M-2447":"Числа Фибоначчи заданы равенствами $F_0=0$, $F_1=1$, $F_{k+2}=F_{k+1}+F_k$ при $k\\ge0$. Последнее деление с нулевым остатком тоже считается шагом.","M-2445":"Числа Фибоначчи заданы равенствами $F_0=0$, $F_1=1$, $F_{k+2}=F_{k+1}+F_k$ при $k\\ge0$. Пусть $n\\ge1$ — целое число.","A-08801":"Числа Фибоначчи заданы равенствами $F_0=0$, $F_1=1$, $F_{k+2}=F_{k+1}+F_k$ при $k\\ge0$.","A-09971":"Докажите следующее утверждение.","A-04227":"Докажите следующее утверждение.","A-04727":"Докажите следующее утверждение.","A-04729":"Докажите следующее утверждение.","A-04731":"Докажите следующее утверждение.","A-04734":"Докажите следующее утверждение.","A-04962":"Докажите следующее утверждение.","A-04969":"Докажите следующее утверждение."})){
+ const r=indexTasks.get(id);
+ if(!r||!r.q)throw Error('Missing context target '+id);
+ r.q=prefix.trim()+' '+r.q.trim();
+}
+for(const r of db.tasks)if(r.q)edited.set(r.id,r);
 const batchLabels=['Весь каталог',...['Из архива','Подборка','Первая подборка','Исходная подборка','Новые задачи'].map((name,i)=>name+' · '+db.tasks.filter(x=>(x.batch||0)===[3,2,1,0,5][i]).length.toLocaleString('ru-RU'))];
 const $=s=>document.querySelector(s), main=$('#main'), query=$('#query');
 const sections=Object.keys(db.groups),topics=Object.keys(db.theory);
@@ -67,7 +101,7 @@ const byTopic=new Map(topics.map(t=>[t,[]]));db.tasks.forEach(r=>byTopic.get(r.m
 for(const t of editions.keys())list(t).sort((a,b)=>a.number-b.number);
 const tasksIn=s=>db.tasks.filter(r=>r.sec===s);
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const fmt=s=>String(s||'').split('$').map((x,i)=>i%2?(pilotMath[x]||db.math[x]||solutionMath[x]||esc(x)):esc(x)).join('');
+const fmt=s=>String(s||'').split('$').map((x,i)=>i%2?(pilotMath[x]||db.math[x]||solutionMath[x]||courseMath[x]||esc(x)):esc(x)).join('');
 const norm=s=>s.toLowerCase().replaceAll('ё','е').trim();
 const ntext=(n,one,two,many)=>n+' '+(n%100>=11&&n%100<=14?many:n%10===1?one:n%10>1&&n%10<5?two:many);
 const count=n=>ntext(n,'задача','задачи','задач');
@@ -86,7 +120,7 @@ const grid='M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',chev=ico('m9 6 6
 const levels=['Все уровни','1 · Знакомство','2 · Закрепление','3 · Выбор метода','4 · Сочетание идей','5 · Углубление'];
 const sources=['Все задачи',...[...new Set(db.tasks.flatMap(x=>x.refs.map(y=>y[0])))].sort((a,b)=>a==='ВсОШ'?-1:b==='ВсОШ'?1:a.localeCompare(b,'ru'))];
 const savedKey='olympmath-favorites-1';
-let statusFilter=0;let batch=0;let saved=new Set(), timer,limit=15,level=0,source=0,grade=7,advanced=false,freq=2;
+let statusFilter=0;let batch=0;let saved=new Set(), timer,limit=15,level=0,source=0,grade=5,advanced=false,freq=1;
 try{saved=new Set(JSON.parse(localStorage.getItem(savedKey)||'[]').map(canonicalId).filter(id=>db.tasks.some(x=>x.id===id)))}catch{}
 const page=()=>location.hash.slice(1).split('/')[0]||'topics';
 const idx=()=>Number(location.hash.split('/')[1]??-1);
@@ -133,7 +167,8 @@ function linkedMethods(r){
 function searchCard(r,words){
  const data=norm([r.title,r.main,r.sec,r.id,r.q,r.hint,r.idea,r.author,...r.extra,r.alias,...r.refs.map(x=>x[0]+' '+x[1]+' '+series(x[0]))].join(' '));
  return words.every(w=>{
-  if(w==='ота')return r.edition===2||(!r.reviewed&&/основн[а-я]+ теорем[а-я]* арифметики/.test(data));
+  if(w==='ота')return r.main==='Основная теорема арифметики'||r.edition===2||(!r.reviewed&&/основн[а-я]+ теорем[а-я]* арифметики/.test(data));
+  if(w==='imo')return r.refs.some(ref=>ref[0]==='Международная математическая олимпиада');
   if(w==='crl')return r.edition===4||/\bcrl\b/.test(data);
   if(w==='чева'||w==='чевы')return r.reviewed?/чев[аы](?![а-я])/.test(norm([r.title,r.alias,r.q,r.idea,r.sol].join(' '))): /чев[аы](?![а-я])/.test(data);
   if(w==='менелай'||w==='менелая')return r.reviewed?/менела[йя]/.test(norm([r.title,r.alias,r.q,r.idea,r.sol].join(' '))): /менела[йя]/.test(data);
@@ -185,7 +220,7 @@ function basketView(){
  let r=edited.get(id);
  return '<li><div><b>'+esc(r.title)+'</b><small>'+esc(chapters[r.edition-1]?.short||r.main)+' · '+id+'</small></div>'+[-1,1,0].map((step,j)=>'<button data-move="'+step+'" data-at="'+i+'" aria-label="'+['Выше','Ниже','Удалить'][j]+' · '+esc(r.title)+'" '+(i+step<0||i+step>=sheet.length?'disabled':'')+'>'+['↑','↓','×'][j]+'</button>').join('')+'</li>'
  };
- basket.innerHTML='<div class="basketHead"><h2>Подборка · '+sheet.length+'</h2><button data-close aria-label="Закрыть">×</button></div><p class="muted">'+(sheet.length?'Меняйте порядок стрелками. Ученик получит только условия.':'Добавляйте задачи кнопкой «В подборку». Порядок сохранится в этом браузере.')+'</p><ol>'+sheet.map(row).join('')+'</ol>'+
+ basket.innerHTML='<div class="basketHead"><h2>Подборка · '+sheet.length+'</h2><button data-close aria-label="Закрыть">×</button></div><p class="muted">'+(sheet.length?'Меняйте порядок стрелками. Ученик получит только условия.':'Добавляйте задачи кнопкой «В подборку». Для рисунков условия и печатных решений в LaTeX добавляются ссылки. Порядок сохранится в этом браузере.')+'</p><ol>'+sheet.map(row).join('')+'</ol>'+
  (sheet.length?'<div class="quick">'+['Условия','Решения'].map((s,i)=>'<div><button class="action primary" data-out="'+i+'">'+s+' · LaTeX</button> <button class="action" data-out="'+i+'" data-file="1">Скачать .tex</button></div>').join('')+'</div><p class="small">Копирование даёт список enumerate. Файлы рассчитаны на XeLaTeX, Times New Roman и русский язык.</p>':'')+'<div id="copymsg" role="status"></div>'
 }
 function sheetSync(){
@@ -193,14 +228,17 @@ function sheetSync(){
  document.querySelectorAll('[data-pick]').forEach(b=>b.outerHTML=pickBtn(edited.get(b.dataset.pick)));
  document.querySelectorAll('[data-show-sheet]').forEach(b=>b.textContent='Подборка · '+sheet.length);
 }
-function output(sol,file){
- const entries=sheet.map(id=>{
+function output(sol,file,ids=sheet){
+ const entries=ids.map(id=>{
  const r=edited.get(id);
- return '\\item '+(sol?'\\textbf{'+id+'.} '+r.sol+(r.figure&&r.release?'\n\\begin{center}\n'+solutionFigures[r.figure][1]+'\n\\end{center}\n':'')+(r.answer?'\n\\textbf{Ответ.} '+r.answer:''):r.q)
+ const web='https://armanurazgulov.github.io/olymp-math/\\#card/'+r.id;
+ const question=texProse((r.context?r.context+' ':'')+r.q)+((r.scanRequired||r.art?.length||r.fig)?' \\href{'+web+'}{[Рисунок]}':'');
+ const solution=r.condition&&!r.reviewed?(texProse(r.textSolution)||'\\href{'+web+'}{Открыть печатный разбор}'):(r.state==='full'?texProse(r.sol):'Полный разбор пока не добавлен.');
+ return '\\item '+(sol?'\\textbf{'+id+'.} '+solution+(r.figure&&r.release?'\n\\begin{center}\n'+solutionFigures[r.figure][1]+'\n\\end{center}\n':'')+(r.answer?'\n\\textbf{Ответ.} '+texProse(r.answer):''):question)
  }).join('\n\n');
  const body='\\begin{enumerate}\n'+entries+'\n\\end{enumerate}';
  if(!file)return body;
- return ['\\documentclass[a4paper,14pt]{extarticle}','\\usepackage{fontspec,polyglossia}','\\setmainlanguage{russian}','\\setmainfont{Times New Roman}','\\newfontfamily\\cyrillicfont{Times New Roman}','\\usepackage[top=1cm,bottom=2cm,left=0.5cm,right=1cm]{geometry}','\\usepackage{amsmath,amssymb,setspace,tikz}','\\setstretch{1.3}','\\pagestyle{empty}','\\hyphenpenalty=10000','\\emergencystretch=3em','\\begin{document}',sol?'\\centerline{\\textbf{Решения}}':'',body,'\\end{document}'].join('\n')
+ return ['\\documentclass[a4paper,14pt]{extarticle}','\\usepackage{fontspec,polyglossia}','\\setmainlanguage{russian}','\\setmainfont{Times New Roman}','\\newfontfamily\\cyrillicfont{Times New Roman}','\\usepackage[top=1cm,bottom=2cm,left=0.5cm,right=1cm]{geometry}','\\usepackage{amsmath,amssymb,setspace,tikz,hyperref}','\\setstretch{1.3}','\\pagestyle{empty}','\\hyphenpenalty=10000','\\emergencystretch=3em','\\begin{document}',sol?'\\centerline{\\textbf{Решения}}':'',body,'\\end{document}'].join('\n')
 }
 async function clip(text){
  try{await navigator.clipboard.writeText(text);if(basket.open)$('#copymsg').textContent='Скопировано';else notice('Скопировано')}
@@ -324,11 +362,14 @@ document.addEventListener('click',e=>{
 function photoCard(r,tag,related){
  const refs=r.refs.map(([nm,info,link,note])=>'<div class="ref"><strong>'+esc(nm)+'</strong>'+(info?' · '+esc(info):'')+(note?'<div class="variant">'+esc(note)+'</div>':'')+'</div>').join('');
  const scan=(src,alt)=>'<img decoding="async" class="scan pending" alt="'+esc(alt)+'" data-pic="'+esc(src)+'">';
- const support=(r.needs||[]).map(id=>db.tasks.find(x=>x.id===id)).map(item=>item.edition?'<p><a class="link" href="#card/'+item.id+'">Опорная задача · '+esc(item.title)+'</a></p>':'<details class="lemma"><summary>Опорная задача '+esc(item.id)+' · '+esc(item.main)+'</summary>'+scan(item.condition,'Условие '+item.id)+'<details><summary>Показать её решение</summary>'+scan(item.solution,'Решение '+item.id)+'</details></details>').join('');
+ const support=(r.needs||[]).map(id=>db.tasks.find(x=>x.id===id)).filter(Boolean).map(item=>item.reviewed?'<p><a class="link" href="#card/'+item.id+'">Опорная задача · '+esc(item.title)+'</a></p>':'<details class="lemma"><summary>Опорная задача '+esc(item.id)+' · '+esc(item.main)+'</summary>'+(item.typed?'<p>'+fmt(item.q)+'</p>':'')+scan(item.condition,'Условие '+item.id)+'<details><summary>Показать её решение</summary>'+scan(item.solution,'Решение '+item.id)+'</details></details>').join('');
  const caption=({opening:'Первый шаг',method:'Приём темы',book:'Подсказка автора'})[r.method]||'Подсказка';
  const buttons=(src,sol)=>'<button class="action" data-image="'+src+'">'+ico('M9 9h12v12H9zM3 16H3V3h13v2')+'Копировать '+(sol?'решение':'условие')+'</button><button class="action" data-dl="'+src+'">Скачать PNG</button>';
- return '<article class="task batch" id="task-'+r.id+'"><div class="head">'+tag+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div><h3 class="taskTitle">'+esc(r.title)+'</h3>'+refs+(r.context?'<p class="precond">'+esc(r.context)+'</p>':'')+scan(r.condition,r.q)+
- '<details><summary>'+caption+'</summary><p>'+esc(r.hint)+'</p></details><details><summary>Решение</summary>'+scan(r.solution,'Разбор задачи '+r.id)+support+(r.textSolution?'<p>'+fmt(r.textSolution)+'</p>':'')+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+'<div class="tools">'+buttons(r.solution,true)+'</div></details><div class="tools">'+buttons(r.condition,false)+'<span class="code">'+r.id+'</span></div></article>'
+ const image=scan(r.condition,'Исходное условие '+r.id);
+ const original=r.scanRequired||!r.typed?image:'<details class="original"><summary>Скан условия</summary>'+image+'</details>';
+ return '<article class="task batch photo" id="task-'+r.id+'"><div class="head">'+tag+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+refs+(r.context?'<p class="precond">'+fmt(r.context)+'</p>':'')+
+ (r.typed?'<p class="textline">'+fmt(r.q)+'</p>':'')+(r.scanNote?'<p class="scan-note">'+fmt(r.scanNote)+'</p>':'')+original+
+ '<details><summary>'+caption+'</summary><p>'+fmt(r.hint)+'</p></details><details><summary>Решение</summary>'+scan(r.solution,'Разбор задачи '+r.id)+support+(r.textSolution?'<p>'+fmt(r.textSolution)+'</p>':'')+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+'<div class="tools">'+buttons(r.solution,true)+'</div></details><div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Условие · LaTeX</button><button class="action" data-share="'+r.id+'">Ссылка</button><button class="action" data-dl="'+esc(r.condition)+'">Скачать скан</button><span class="code">'+r.id+'</span></div></article>'
 }
 async function asPNG(key){
  const img=new Image();img.src=await loadPicture(key);await img.decode();
@@ -373,7 +414,10 @@ function workedCard(r,tag,related,refs,art){
  '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Условие · LaTeX</button><button class="action" data-share="'+r.id+'">Ссылка</button><span class="code">'+r.id+'</span></div></article>';
 }
 function archiveCard(r,tag,related){
- const refs=r.refs.map(([nm,info])=>'<div class="ref"><strong>'+esc(nm)+'</strong>'+(info?' · '+esc(info):'')+'</div>').join('');
+ const refs=r.refs.map(([nm,info,link])=>{
+  const label='<strong>'+esc(nm)+'</strong>'+(info?' · '+esc(info):'');
+  return '<div class="ref">'+(/^https?:\/\//i.test(link)?'<a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>':label)+'</div>'
+ }).join('');
  const art=(r.art||[]).map((src,i)=>'<div class="art"><img decoding="async" class="scan pending" alt="Рисунок '+(i+1)+'" data-pic="'+esc(src)+'"><button class="action" data-dl="'+src+'">Скачать рисунок</button></div>').join('');
  if(r.release)return workedCard(r,tag,related,refs,art);
  const draft=r.state==='draft', full=r.state==='full';
@@ -382,7 +426,7 @@ function archiveCard(r,tag,related){
  const reveal=r.sol?'<details><summary>'+(draft?'Открыть непроверенный разбор':'Решение')+'</summary><p class="textline">'+fmt(r.sol)+'</p>'+answer+'</details>':answer;
  const example=r.example?'<p><button class="sampleLink" data-sample="'+r.example+'">Пример с решением по теме · '+esc(r.example)+' ↗</button></p>':'';
  return '<article class="task batch archive" id="task-'+r.id+'"><div class="head">'+tag+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div><div class="kind '+r.state+'">'+label+'</div>'+refs+(r.context?'<p class="precond">'+fmt(r.context)+'</p>':'')+'<p class="textline">'+fmt(r.q)+'</p>'+art+
- '<details><summary>'+(full&&r.kind==='Редакторское решение'?'Подсказка':'Приём темы')+'</summary><p>'+fmt(r.hint)+'</p>'+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+'</details>'+reveal+example+'<div class="tools"><button class="action" data-copy="'+r.id+'">Скопировать условие</button>'+(full?'<button class="action" data-sol="'+r.id+'">Скопировать решение</button>':'')+'<span class="code">'+r.id+'</span></div></article>'
+ '<details><summary>'+(full&&r.kind==='Редакторское решение'?'Подсказка':'Приём темы')+'</summary><p>'+fmt(r.hint)+'</p>'+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+'</details>'+reveal+example+'<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Скопировать условие</button>'+(full?'<button class="action" data-sol="'+r.id+'">Скопировать решение</button>':'')+'<span class="code">'+r.id+'</span></div></article>'
 }
 const sampleBox=$('#sample'),sampleBody=$('#sampleBody');
 document.addEventListener('click',e=>{
@@ -400,7 +444,7 @@ function task(r,own){
  const origin=r.refs.map(([name,detail,link,note])=>'<div class="ref"><a rel="noopener noreferrer" target="_blank" title="Открыть источник" href="'+esc(link)+'"><strong>'+esc(name)+'</strong> · '+esc(detail)+'</a>'+(note?'<div class="variant">'+esc(note)+'</div>':'')+'</div>').join('');
  const tag=own?'':'<a class="link" href="'+url(r.main)+'">'+esc(r.main)+'</a>';
  const related=r.extra.filter(t=>topics.includes(t)).slice(0,4).map(t=>'<a class="link" href="'+url(t)+'">'+esc(t)+'</a>').join(' · ');
- if(r.batch===3&&!r.condition)return archiveCard(r,tag,related);if(r.batch)return photoCard(r,tag,related);
+ if(r.release||r.batch===3&&!r.condition)return archiveCard(r,tag,related);if(r.batch)return photoCard(r,tag,related);
  const steps=s=>s.split('\n').map(x=>'<p>'+fmt(x)+'</p>').join('');
  const fig=r.fig?'<div class="drawing">'+r.fig+'</div>':'';
  return '<article class="task" id="task-'+r.id+'"><div class="head">'+tag+ '<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div><h3 class="taskTitle">'+esc(r.title)+'</h3>'+origin+
@@ -408,7 +452,7 @@ function task(r,own){
  '<details><summary>Подсказка</summary><p>'+fmt(r.hint)+'</p></details><details><summary>Идея и решение</summary><p class="idea">'+fmt(r.idea)+'</p>'+steps(r.sol)+(r.proofFig?'<div class="drawing">'+r.proofFig+'</div>':'')+(r.answer?'<p class="ans"><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+(r.alt?'<div class="other"><strong>'+esc(r.altlabel||'Другой способ')+'</strong>'+steps(r.alt)+'</div>':'')+
  (r.prereq?'<p class="small">Что нужно знать · '+fmt(r.prereq)+'</p>':'')+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+
  (r.author?'<p class="small">Автор задачи · '+esc(r.author)+'</p>':'')+'</details>'+
- '<div class="tools"><button class="action" data-copy="'+r.id+'">'+ico('M9 9h12v12H9zM5 16H3V3h13v2')+'Скопировать условие</button><button class="action" data-sol="'+r.id+'">Скопировать решение</button><span class="code">'+r.id+'</span></div></article>';
+ '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">'+ico('M9 9h12v12H9zM5 16H3V3h13v2')+'Скопировать условие</button><button class="action" data-sol="'+r.id+'">Скопировать решение</button><span class="code">'+r.id+'</span></div></article>';
 }
 function matchesStatus(r){
  switch(statusFilter){
@@ -417,6 +461,9 @@ function matchesStatus(r){
  case 3:return r.state==='draft';
  case 4:return !!r.release;
  case 5:return !!r.release&&!!r.figure;
+ case 6:return r.release===3;
+ case 7:return !!r.typed;
+ case 8:return r.refs.some(ref=>ref[0]==='Международная математическая олимпиада');
  default:return true;
  }
 }
@@ -424,15 +471,16 @@ function problems(mode){
  const q=norm(query.value), words=q.split(/\s+/),t=mode==='topic'?topics[idx()]:null;
  const rows=db.tasks.filter(r=>(!batch||[0,3,2,1,0,5][batch]===(r.batch||0))&&matchesStatus(r)&&(mode!=='saved'||saved.has(r.id))&&(!t||r.main===t)&&(!level||level===r.level)&&(!source||r.refs.some(a=>a[0]===sources[source]))&&(!q||searchCard(r,words)));
  rows.sort((a,b)=>a.level-b.level||(t&&editions.has(t)?(a.number??Infinity)-(b.number??Infinity):q?Number(!!b.reviewed)-Number(!!a.reviewed):0));
- const title=q?'Результаты поиска':mode==='saved'?'Избранное':statusFilter===4?'Новые разборы':statusFilter===5?'Новые разборы с чертежами':'Все задачи';
+ const title=q?'Результаты поиска':mode==='saved'?'Избранное':statusFilter===4?'Новые разборы':statusFilter===5?'Новые разборы с чертежами':statusFilter===6?'Разборы · выпуск 03':statusFilter===7?'Оцифрованные условия':statusFilter===8?'IMO и шорт-лист':'Все задачи';
  const h=t?theory(t):(q&&mode!=='saved'?shelf(-1,q):'')+'<h2>'+title+'</h2>';
  const available=new Set(db.tasks.filter(r=>(mode!=='saved'||saved.has(r.id))&&(!t||r.main===t)).flatMap(r=>r.refs.map(x=>x[0])));
  const pick=available.size||source?'<select id="source" aria-label="Олимпиада">'+sources.map((s,i)=>i===0||available.has(s)||i===source?'<option value="'+i+'" '+(source===i?'selected':'')+'>'+esc(i===0?'Фильтр по олимпиаде':s)+'</option>':'').join('')+'</select>':'';
- const opts=editions.has(t)?'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>':'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('statusFilter',['Все материалы','С решением','Только приём','Черновики','Новые разборы · 01 и 02','Новые с чертежом'],statusFilter,'Наличие решения')+select('batch',batchLabels,batch,'Подборка')+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>';
+ const opts=editions.has(t)?'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>':'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('statusFilter',['Все материалы','С решением','Только приём','Черновики','Все новые разборы','Новые с чертежом','Выпуск 03','Оцифрованные условия','IMO и шорт-лист'],statusFilter,'Наличие решения')+select('batch',batchLabels,batch,'Подборка')+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>';
  const empty=mode==='saved'&&!saved.size?'<p>Отмечайте задачи значком закладки. Они сохранятся в этом браузере.</p><a class="link" href="#tasks">Посмотреть задачи</a>':'<p>Задач по этим условиям пока нет.</p><button class="link" id="reset">Сбросить фильтры</button>';
  return '<section class="read">'+h+(mode==='saved'&&saved.size?'<p class="muted">Сохранено в этом браузере</p>':'')+opts+(rows.length?rows.slice(0,limit).map(r=>task(r,t)).join(''):'<div class="empty">'+empty+'</div>')+(rows.length>limit?'<div class="tagline"><button id="more" class="action primary">Показать ещё '+Math.min(rows.length-limit,15)+'</button><span class="small">Показано '+limit+' из '+rows.length+'</span></div>':'')+(editions.has(t)||rows.slice(0,limit).some(r=>r.reviewed)?toolbar():'')+'</section>';
 }
 function plan(){
+ if(window.olympRoadmap&&window.omSheets)return courseView();
  const buttons=Array.from({length:7},(_,i)=>'<button data-grade="'+(i+5)+'" class="pill '+(grade===i+5?'on':'')+'">'+(i+5)+' класс</button>').join('');
  const blocks=db.plan.filter(x=>x.grade===grade).map(x=>'<article class="lesson"><h3><span>'+x.block+'</span>'+esc(x.title)+'</h3><p>'+esc(x.goal)+'</p><p><b>'+(advanced?'Углубление':'Базовый маршрут')+'. </b>'+esc(advanced?x.strong:x.base)+'</p><p class="review"><b>Повторение. </b>'+esc(x.repeat)+'</p>'+planRef(x)+'</article>'+(x.block%2===0?'<div class="details"><h3>Тренировочная олимпиада № '+(x.block/2)+'</h3><p class="small">Выберите две новые задачи из последних двух тем, одну на повторение и одну на самостоятельный поиск идеи. На следующей встрече разберите решения.</p><a class="link" href="#tasks">Перейти к подбору задач</a></div>':'')).join('');
  const rhythm=['За встречу разберите 3–4 опорные задачи. На неделю предложите от 7 задач, включая две на повторение.','На первой встрече введите метод, на второй разберите самостоятельные решения и вариации. После каждой встречи предложите 4–5 задач.','Разделите неделю на разбор нового метода, самостоятельную практику и смешанный мини-тур. Между встречами давайте по 3–5 задач.'];
@@ -443,16 +491,16 @@ function draw(){
  const p=query.value.trim()&&page()!=='saved'?'search':page();
  $('#total').textContent=saved.size;
  $('#hero').hidden=['plan','topic','card'].includes(page());
- document.querySelectorAll('header a:not(.logo)').forEach(a=>a.classList.toggle('active',a.hash==='#'+(p==='topic'?'topics':p==='search'?'tasks':p)));
- main.innerHTML=p==='card'?single():p==='plan'?plan():['tasks','saved','topic','search'].includes(p)?problems(p):catalog();
+ document.querySelectorAll('header a:not(.logo)').forEach(a=>a.classList.toggle('active',a.hash==='#'+(p==='topic'?'topics':p==='search'?'tasks':['sheet','test'].includes(p)?'plan':p)));
+ main.innerHTML=p==='card'?single():['sheet','test'].includes(p)?assignment():p==='plan'?plan():['tasks','saved','topic','search'].includes(p)?problems(p):catalog();
  watchImages();
  document.title=(main.querySelector('h2')?.textContent&&p!=='topics'?main.querySelector('h2').textContent:'Олимпиадная математика')+' · ОлимпМат';
 }
 function reset(){level=source=0;limit=15;query.value='';draw()}
 function routeFilter(){
- return location.hash==='#tasks/new'?4:location.hash==='#tasks/figures'?5:0;
+ return location.hash==='#tasks/new'?4:location.hash==='#tasks/figures'?5:location.hash==='#tasks/03'?6:location.hash==='#tasks/text'?7:location.hash==='#tasks/imo'?8:0;
 }
-function navigate(){if(basket.open)basket.close();batch=0;statusFilter=routeFilter();reset();scrollTo(0,0)}
+function navigate(){if(basket.open)basket.close();rememberCourse();batch=0;statusFilter=routeFilter();reset();scrollTo(0,0);toModule()}
 addEventListener('hashchange',navigate);
 query.oninput=()=>{limit=15;draw()};
 document.addEventListener('keydown',e=>{
@@ -464,9 +512,9 @@ document.addEventListener('change',e=>{
  if(id==='section'){location.hash='topics'+(v?'/'+(v-1):'');return}
  if(id==='statusFilter'){
  statusFilter=v;
- if(page()==='tasks')history.replaceState(null,'',v===4?'#tasks/new':v===5?'#tasks/figures':'#tasks');
+ if(page()==='tasks')history.replaceState(null,'',v===4?'#tasks/new':v===5?'#tasks/figures':v===6?'#tasks/03':v===7?'#tasks/text':v===8?'#tasks/imo':'#tasks');
 }else if(id==='batch')batch=v;else if(id==='source')source=v;else if(id==='level')level=v;else if(id==='freq')freq=v+1;else if(id==='route')advanced=!!v;else return;
- limit=15;draw();$('#'+id)?.focus({preventScroll:true})
+ if(id==='freq'||id==='route')setCourse();limit=15;draw();$('#'+id)?.focus({preventScroll:true})
 });
 document.addEventListener('click',async e=>{
  const a=e.target.closest('a');
@@ -475,7 +523,7 @@ document.addEventListener('click',async e=>{
  const d=b.dataset;
  if(b.id==='reset'){batch=statusFilter=0;if(page()==='tasks')history.replaceState(null,'','#tasks');reset()};
  if(b.id==='more'){limit+=15;draw()}
- if(d.grade){grade=+d.grade;draw()}
+ if(d.grade){grade=+d.grade;setCourse();draw()}
  if(d.save){
  const id=d.save;
  if(saved.has(id))saved.delete(id);else saved.add(id);
@@ -485,10 +533,12 @@ document.addEventListener('click',async e=>{
  }
  if(d.copy||d.sol){
  const r=db.tasks.find(x=>x.id===(d.copy||d.sol));
- const value=d.copy?r.q:r.sol+(r.alt?'\n\nДругой способ. '+r.alt:'')+(r.answer?'\nОтвет. '+r.answer:'');
+ const value=d.copy?(r.context?r.context+' ':'')+r.q:r.sol+(r.alt?'\n\nДругой способ. '+r.alt:'')+(r.answer?'\nОтвет. '+r.answer:'');
  try{await navigator.clipboard.writeText(value);notice('Скопировано')}catch{prompt('Скопируйте текст',value)}
  }
 });
-statusFilter=routeFilter();
+rememberCourse();statusFilter=routeFilter();
 $('#info').innerHTML=['5–11 классы',ntext(sections.length,'раздел','раздела','разделов'),ntext(topics.length,'тема','темы','тем'),count(db.tasks.length),db.tasks.filter(x=>x.state==='full').length+' с решением'].join('<i></i>');
 draw();
+
+toModule();

@@ -1,0 +1,66 @@
+.course-page,.sheet-page{margin-inline:auto;max-width:980px;padding-bottom:58px}
+.course-page h2,.sheet-page h2{font:normal clamp(30px,4vw,47px)/1.1 var(--serif);letter-spacing:-.03em;margin:10px 0 23px;text-wrap:balance}
+.course-page .subline,.course-kicker{font:650 12px/1.45 var(--sans);text-transform:uppercase;letter-spacing:1.35px;color:var(--blue)}
+.years{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:12px 0 17px}
+.year-tab{min-height:48px;color:var(--ink);border:1px solid var(--line);border-radius:8px;font-weight:600;background:white}
+.year-tab:hover{background:var(--pale)}.year-tab[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.course-intro{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:46px;color:white;background:var(--cover);padding:30px 34px;border-radius:16px 16px 0 0;align-items:center}
+.course-intro h3,.year-end h3{font:normal clamp(25px,3vw,34px)/1.15 var(--serif);color:inherit;margin:10px 0}
+.course-intro p{margin:8px 0 0;max-width:65ch;color:#f4faf9;line-height:1.55}
+.course-intro .course-note,.course-intro .subline{color:#bbddd5}
+.preferences{display:grid;gap:14px}.preferences label{font-size:13px;color:#d9ebe7}
+.preferences select{display:block;width:100%;margin-top:5px;color:var(--ink);max-width:100%;height:auto;min-height:44px;background:white}
+.course-context{display:flex;flex-wrap:wrap;gap:6px 32px;padding:8px 32px;background:#fff;border:1px solid var(--line);border-radius:0 0 16px 16px}
+.course-page summary{color:var(--blue);font-weight:600;font-size:15px;cursor:pointer;padding:12px 0;min-height:44px}
+.course-context details[open]{flex-basis:100%}.course-context p,.course-page .module p{line-height:1.6;margin:5px 0 11px}
+.course-index{margin:32px 0 26px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}.course-index .subline{grid-column:1/-1;margin-bottom:8px}
+.course-index button{color:var(--ink);text-align:left;border-bottom:1px solid var(--line);font-size:15px;padding:10px 0;min-height:44px}.course-index button:hover{color:var(--blue);text-decoration:underline}
+.module{display:grid;grid-template-columns:76px minmax(0,1fr);background:var(--sheet);border:1px solid var(--line);border-radius:15px;padding:29px 32px;margin:16px 0;scroll-margin-top:70px}
+.mod-id{font:normal 43px/1 var(--serif);color:var(--blue);letter-spacing:-2px}
+.mod-text h3{font:normal 30px/1.18 var(--serif);margin:7px 0 12px;letter-spacing:-.015em}
+.course-page .mod-goal{font-size:17px}
+.course-topics{display:flex;flex-wrap:wrap;gap:6px 13px;margin:15px 0}
+.course-topics a{font-size:14px;color:var(--green);line-height:1.4;border-bottom:1px solid #86b5a5;padding:4px 0}
+.course-topics a:hover{border-bottom-color:currentColor}
+.course-page .recall{margin:17px 0 5px;padding:13px 18px;font-size:15px;background:#eff7f3;border-left:3px solid #74ae99;border-radius:0 8px 8px 0}
+.course-page .recall p{margin:2px 0}.recall b,.week-detail li span{color:var(--green)}
+.week-detail ol{list-style:none;padding:0;counter-reset:week}
+.week-detail li{display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px;border-bottom:1px solid var(--line);padding:10px 0}
+.week-detail li span{font-size:14px;font-weight:650}.course-note{font-size:14px;color:var(--muted)}
+.course-links,.sheet-nav,.sheet-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0 0}
+.course-page .trial{display:flex;gap:15px;align-items:baseline;justify-content:space-between;margin:26px 0 0;padding:19px 22px 10px;background:var(--warm);border-radius:11px}
+.trial .action{background:white;flex:none;color:var(--copper);border-color:#e6c6a9}
+.trial .subline,.trial summary{color:var(--copper)}.trial h4{font:normal 23px/1.22 var(--serif);margin:7px 0}
+.trial p,.trial li{font-size:15px}.course-page .trial p{margin-bottom:0}
+.year-end{margin:36px 0 20px}.year-end h3{font-size:25px;margin-bottom:18px}
+.sources li{margin:7px 0;font-size:14px}.sources a{color:var(--blue);text-decoration:underline}
+.sheet-nav{justify-content:space-between;margin:0 0 25px}.sheet-page{max-width:860px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px 44px 55px}
+.sheet-page .mentor{color:var(--muted);background:#f0f7f4;padding:15px;border-radius:8px}
+.problem-group h3{font-size:16px;letter-spacing:.045em;font-weight:650;color:var(--green);margin:28px 0 10px}
+.statement-row{display:grid;grid-template-columns:34px minmax(0,1fr);font:20px/1.6 var(--serif);margin:0;padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.statement-row .serial{font-weight:bold}.statement-row p{margin:0;white-space:pre-line}.statement-row math,.photo math{white-space:normal;display:inline-block;vertical-align:middle;overflow:auto;max-width:100%;padding:2px 0}
+.statement-row small,.teacher-proof .link{font:14px/1.4 var(--sans);color:var(--muted)}
+.teacher-proof{font-size:18px;padding:14px 18px;margin:14px 0 3px;background:#f3f8f6;border-radius:9px}
+.teacher-proof p{margin:5px 0}.teacher-proof .link{color:var(--green)}
+.photo .textline{font:20px/1.6 var(--serif);white-space:pre-line;overflow-wrap:anywhere}.photo .scan-note{color:var(--copper);font-size:14px}
+@media(max-width:740px){
+ .course-intro{grid-template-columns:1fr;padding:21px;gap:18px}
+ .course-context{padding:9px 18px;gap:0 20px}.years{gap:4px}.year-tab span{display:none}.year-tab{min-width:0;padding:0}
+ .preferences{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .preferences select{font-size:14px;padding-left:8px}.module{padding:20px;display:block}.mod-id{float:left;font-size:22px;margin:-3px 11px 0 0;letter-spacing:0}
+ .mod-text h3{font-size:25px;clear:both;padding-top:5px}.trial{flex-direction:column;align-items:flex-start!important}.trial .action{margin-bottom:9px}
+ .course-index{grid-template-columns:1fr}.sheet-page{padding:17px}.statement-row{font-size:18px;grid-template-columns:28px minmax(0,1fr)}.week-detail li{display:block}.week-detail li span{display:block}
+}
+@media(max-width:490px){.preferences{grid-template-columns:1fr}.course-intro{border-radius:12px 12px 0 0}.course-page .trial{padding:14px;gap:5px}}
+@media print{
+ .sheet-page{border:none;margin:0;padding:0;max-width:none}.sheet-page .sheet-nav,.sheet-actions,.teacher-proof a,.teacher-proof figcaption,header,footer,#hero,.sheet-access,#notice,.bar{display:none!important}
+ .statement-row{border:0;padding:5pt 0;font:14pt/1.38 'Times New Roman',serif;color:#000;break-inside:avoid}.problem-group h3,.sheet-page h2,.course-kicker{break-after:avoid}.sheet-page h2{font-size:21pt;margin:5pt 0}.teacher-proof{padding:5pt 0;background:none;font-size:13pt}.statement-row .scan{max-height:17cm;max-width:100%}
+}
+
+.sheet-variants{display:flex;flex-wrap:wrap;gap:4px;padding-block:4px 10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.sheet-variants a{padding:9px 13px;border-radius:6px;color:var(--green);font-weight:550;font-size:15px;line-height:1.55}
+.sheet-variants a[aria-current],.sheet-variants a:hover{background:#e3f3eb}
+.sheet-page .drawing{max-width:380px;margin:12px auto}.sheet-page .drawing svg{max-width:100%;height:auto}
+.year-end a{display:block;margin-bottom:16px}
+.sheet-page .problem-group .teacher-proof{white-space:normal}
+@media print{.sheet-variants{display:none!important}.sheet-page .problem-group.day+.day{break-before:page}.sheet-page.read{padding:0}.statement-row math{overflow:visible}}
