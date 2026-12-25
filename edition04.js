@@ -14,10 +14,10 @@ function installEdition04(){
   const oldScan=r.condition, oldSol=r.solution, prevTopic=r.main;
   Object.assign(r,x,{teacherNote:x.note||'',note:'',extra:[...new Set([...(r.extra||[]),...(['L-052','L-078','A-04737'].includes(x.id)?[prevTopic]:[])])].filter(y=>y!==x.main),
    sec:sectionsByTopic.get(x.main),state:'full',kind:x.checked?'Редакторское решение':'Разбор до вычитки',
-   idea:'',context:x.keepContext?r.context||'':'',answer:x.keepAnswer?r.answer||'':'',alt:'',method:'',example:null,editorial04:true,typed:!!oldScan,scanRequired:false,
+   idea:'',context:x.keepContext?r.context||'':'',answer:x.answer??(x.keepAnswer?r.answer||'':''),alt:'',method:'',example:null,editorial04:true,typed:!!oldScan,scanRequired:false,
    sourceScan:oldScan,sourceProof:oldSol,condition:null,solution:null,release:r.release||0,textSolution:x.sol});
  }
- const bank=window.omSheets,course=window.olympRoadmap;
+ program04.weeks.forEach((week,i)=>{for(const id of [...week.class,...week.home,week.hard])indexTasks.get(id).week05=i+1});const bank=window.omSheets,course=window.olympRoadmap;
  bank['5.1'].review=['A-08119'];
  bank['5.3'].home[1]='M-1675';medianFigure04();bank['5.3'].review=['P53-01']; bank['8.1'].home=['A-03780','A-03698','A-03791'];window.omPractice['8.1']=['A-04194','A-03766','A-03792'];
  bank['5.3'].note='Сравните, как меняется номер места при одном обгоне и как меняется число платков после одного действия.';
@@ -54,7 +54,7 @@ function card04(r,own){
  }).join('');
  const scan=r.sourceScan?'<details class="original"><summary>Исходное условие</summary><img class="scan pending" alt="Архивное условие '+r.id+'" data-pic="'+esc(r.sourceScan)+'"></details>':'';
  const fig=(r.figure&&solutionFigures[r.figure]?solutionPreview(r):'')+(r.proofFig?'<div class="drawing">'+r.proofFig+'</div>':'');
- return '<article class="task batch archive" id="task-'+r.id+'"><div class="head">'+(own?'':'<a class="link" href="'+url(r.main)+'">'+esc(r.main)+'</a>')+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+src+
+ return '<article class="task batch archive" id="task-'+r.id+'"><div class="head">'+(own?'':'<a class="link" href="'+url(r.main)+'">'+esc(r.main)+'</a>')+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+(r.week05&&statusFilter===13?'<a class="link module-back" href="'+courseHash('plan',5)+'/'+Math.ceil(r.week05/4)+'/'+r.week05+'">Неделя '+r.week05+' · '+esc(program04.weeks[r.week05-1].title)+' →</a>':'')+src+
  (r.context?'<p class="precond">'+fmt(r.context)+'</p>':'')+'<p class="textline">'+fmt(r.q)+'</p>'+(r.fig?'<div class="drawing">'+r.fig+'</div>':'')+(r.art||[]).map(key=>'<img data-pic="'+esc(key)+'" class="scan pending" alt="Рисунок к условию">').join('')+(r.id==='M-1647'?'<p class="small">Редакция для тура. В исходной задаче расположение по кругу не уточнялось.</p>':'')+scan+hintPanel(r)+
  '<details class="proof-body"><summary>Решение</summary>'+fig+'<p class="textline">'+fmt(r.sol)+'</p>'+(r.answer?'<p><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+'<p class="small">'+proofLabel(r)+'</p></details>'+
  '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Скопировать условие</button><button class="action" data-sol="'+r.id+'">Скопировать решение</button><span class="code">'+r.id+'</span></div></article>';
@@ -105,7 +105,7 @@ function decorate04(p){
   const dest=location.hash.split('/').slice(2);
   if(dest[0]==='from'&&/^(?:[5-9]|10|11)$/.test(dest[1])&&/^[01]$/.test(dest[2])&&/^[123]$/.test(dest[3])&&/^[1-8]$/.test(dest[4])){
    const back=document.createElement('a');back.className='link module-back';
-   back.href='#plan/'+dest.slice(1,5).join('/')+(/^[1-8]$/.test(dest[5])?'/'+dest[5]:'');back.textContent='← К модулю '+dest[1]+'.'+dest[4]+(dest[5]?' · неделя '+Number(dest[5]):'');
+   back.href='#plan/'+dest.slice(1,5).join('/')+(validWeek05(dest[5])?'/'+dest[5]:'');back.textContent='← К модулю '+dest[1]+'.'+dest[4]+(validWeek05(dest[5])?' · неделя '+Number(dest[5]):'');
    main.querySelector('.read')?.prepend(back)
   }
  }
@@ -148,7 +148,7 @@ function weekPanel04(k,mod){
  '<div class="w-check"><b>Проверка</b> '+fmt(d.check)+'</div>'+
  (advanced?'<p><b>Углубление.</b> '+fmt(d.strong)+'</p>':'')+
  '<details class="w-notes"><summary>'+(advanced?'Если трудно':'Если трудно и как усложнить')+'</summary><p>'+fmt(d.fix)+'</p>'+(advanced?'':'<p><b>Усложнение.</b> '+fmt(d.strong)+'</p>')+'</details>'+
- '<div class="course-links"><a class="link" href="'+url+'">Вся неделя →</a><a class="link" href="'+courseHash('test','5.2')+'">Тур после 8-й недели →</a></div>';
+ '<div class="course-links"><a class="link" href="'+url+'">Вся неделя →</a><a class="link" href="'+tourLink05(w)+'">Тур после '+(Math.ceil(w/8)*8)+'-й недели →</a></div>';
 }
 function context04(k,track){
  return '<div class="subline module-context">'+grade+' класс · '+track+' · '+freq+' '+(freq===1?'раз':'раза')+' в неделю</div>';
@@ -158,10 +158,10 @@ function recall04(k,mod){
  '5.1':[['A-08119',2,'Восстановить таблицу и объяснить каждый запрет.'],['P52-08',5,'Найти все коды, разбив случаи по позиции двойки.']],
  '5.2':[['P52-17',6,'Обратить обмен и восстановить промежуточные количества.'],['P53-01',9,'Объяснить, как одна замена меняет число колёс, и проверить исходные числа.']], '5.3':[['A-07950',10,'Восстановить чётности по разности.'],['A-08010',13,'Найти, что сохраняется при изменении двух чисел.']], '5.4':[['A-06062',14,'Восстановить разрезание и проверить число квадратов.'],['L-088',17,'Использовать раскраску и предъявить укладку.']], '5.5':[['KZ-30',18,'Объяснить, сколько раз при подсчёте учтён каждый треугольник.'],['A-05448',21,'Разобрать запрет на ноль в старшем разряде.']], '5.6':[['M-0319',22,'Выразить число через десятки и единицы.'],['A-09776',25,'Совместить два признака делимости.']], '5.7':[['A-06232',26,'Уравнять кучки и объяснить ответный ход.'],['A-06281',29,'Обосновать, что симметричный ответ всегда допустим.']], '5.8':[['M-0126',30,'Проверить и верхнюю границу, и пример.'],['A-07517',33,'После окончания курса разобрать оценку по площади и построить укладку.']]
  }[k];
- return '<div class="recall"><b>'+(targets?'Повторение от начала модуля':'Повторение')+'</b>'+mod.recall.map((t,i)=>{
+ return '<div class="recall"><b>'+(targets?'Устное повторение':'Повторение')+'</b>'+mod.recall.map((t,i)=>{
   if(!targets)return '<p>'+fmt(t)+'</p>';
   const [id,w,action]=targets[i];
-  const url='/from/'+courseHash('plan',grade).slice(6)+'/'+k.split('.')[1]+(selectedWeek04(k)?'/'+selectedWeek04(k):'');return '<p>'+(w===33?'После курса':(selectedWeek04(k)===w?'На этой неделе':i?'Через 4 недели':'Через 7 дней')+' · неделя '+w)+' · <a class="link" href="#card/'+id+url+'">'+id+'</a> — '+action+'</p>';
+  const url='/from/'+courseHash('plan',grade).slice(6)+'/'+k.split('.')[1]+(selectedWeek04(k)?'/'+selectedWeek04(k):'');return '<p>'+(w===33?'После курса':(selectedWeek04(k)===w?'На этой неделе':i?'Через 4 недели от начала модуля':'Через 7 дней от начала модуля')+' · неделя '+w)+' · <a class="link" href="#card/'+id+url+'">'+id+'</a> — '+action+'</p>';
  }).join('')+'</div>';
 }
 function weekGuide04(w){
@@ -170,7 +170,7 @@ function weekGuide04(w){
  'На первой встрече сравните два хода решения. Вторую начните с разбора первой ошибки в домашнем задании. Завершите самостоятельной попыткой.',
  'После знакомства с методом попросите выбрать приём в новом сюжете. На третьей встрече дайте короткую самостоятельную работу, затем попросите устно защитить решение и дописать пропущенный шаг.'];
  return '<details class="guide04" open><summary>План занятия и проверка</summary><p><b>План встреч.</b> '+plan[freq]+'</p><p><b>Проверка.</b> '+fmt(d.check)+'</p><p><b>'+(advanced?'Углубление. ':'Если трудно. ')+'</b>'+fmt(advanced?d.strong:d.fix)+'</p>'+
- (w===8?'<p><a class="link" href="'+courseHash('test','5.2')+'">Тренировочная олимпиада · 40 минут</a>. Если времени мало, перенесите часть практики на дорешивание.</p>':'')+'</details>';
+ guideExtras05(d,w)+'</details>';
 }
 function visibleNumbers04(){
  const full=lessonGroups('all').flatMap(g=>g[1]);
@@ -183,7 +183,7 @@ function studentFile04(ids,sol,sections,title,mode){
  const breaks=new Map();
  for(const [name,arr] of sections){breaks.set(i,name);i+=arr.length}
  tex=tex.replace('\\begin{enumerate}',()=> '\\begin{center}\\textbf{'+texProse(title)+'}\\end{center}\n\\begin{enumerate}');
- return tex.replace(/^\\item /gm,()=>{
+ if(page()==='week'&&sol&&(mode==='class'||mode==='all')){const w=selectedWeek04(location.hash.split('/')[1]),d=program04.weeks[w-1];tex=tex.replace('\\end{enumerate}',()=>'\\end{enumerate}\n\\medskip\\noindent\\textbf{Усложнение.} '+texProse(d.strong)+'\n\n\\noindent\\textbf{Разбор.} '+texProse(d.strongKey)+'\n\n\\noindent\\textbf{Критерий.} '+texProse(d.check)+'\n')}return tex.replace(/^\\item /gm,()=>{
   const name=breaks.get(n),id=ids[n++],pos=numbers.get(id);
   const t=(name?(mode==='all'&&name==='День 2'?'\\clearpage\n':'')+'\\item[] \\textbf{'+texProse(name)+'}\n':'');
   return t+'\\item[\\textbf{'+pos+'.}] '+(sol?'':'{\\footnotesize '+id+'}\\quad ');
@@ -201,10 +201,10 @@ function latexDocument04(body,sol){
   '\\IfFileExists{polyglossia.sty}{\\usepackage{polyglossia}\\setmainlanguage{russian}\\newfontfamily\\cyrillicfont{Times New Roman}}{\\usepackage[russian]{babel}}',
   '\\setmainfont{Times New Roman}',
   '\\usepackage[top=1cm,bottom=2cm,left=1.1cm,right=1cm]{geometry}',
-  '\\usepackage{amsmath,amssymb,hyperref}',
+  '\\usepackage[cmex10]{amsmath}\\usepackage{amssymb,hyperref}',
   '\\newif\\ifomdraw\\IfFileExists{tikz.sty}{\\usepackage{tikz}\\omdrawtrue}{\\omdrawfalse}',
   '\\IfFileExists{extarticle.cls}{}{\\DeclareMathSizes{14}{14}{8}{8}\\DeclareMathSizes{14.4}{14}{8}{8}}','\\linespread{1.3}','\\pagestyle{empty}','\\hyphenpenalty=10000','\\emergencystretch=3em',
-  '\\begin{document}','\\raggedright',sol?'\\centerline{\\textbf{Решения}}':'',body,'\\end{document}'].join('\n')
+  '\\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}','\\begin{document}','\\raggedright',sol?'\\centerline{\\textbf{Решения}}':'',body,'\\end{document}'].join('\n')
 }
 // Render a data-only handout. Never serialize the public page, the answer key or the lesson model.
 async function downloadHandout04(btn){
