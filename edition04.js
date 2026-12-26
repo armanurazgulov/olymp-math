@@ -29,7 +29,7 @@ function installEdition04(){
  for(const r of db.tasks)if(r.hint)hints.set(r.hint,(hints.get(r.hint)||0)+1);
  for(const r of db.tasks){
   // Archive templates and labels of a method do not count as hints.
-  const individual=r.editorial04||r.reviewed||!r.batch||r.condition&&r.method!=='method';
+  const individual=r.release===8||r.editorial04||r.reviewed||!r.batch||r.condition&&r.method!=='method';
   r.personalHint=individual&&r.hint&&(r.editorial04||hints.get(r.hint)===1)?r.hint:'';
   r.audit={solution:r.state!=='full'?'missing':needsScan(r)?'scan':'text',
     condition:r.editorial04?'edited':r.scanRequired?'image':'catalog',
@@ -51,7 +51,7 @@ function mathInline(x){
 const wrapped06=new Map();
 function wrapMath06(math){
  if(wrapped06.has(math))return wrapped06.get(math);
- const run=m=>'<span class="math-run">'+m+'</span>';
+ const run=m=>'<span class="math-run'+(m.includes("<mfrac>")&&m.replace(/<[^>]*>/g,"").length>=24?" long-frac08":"")+'">'+m+'</span>';
  let result=run(math);
  const open='<math><mrow>',close='</mrow></math>';
  if(math.length>78&&math.startsWith(open)&&math.endsWith(close)){
@@ -72,9 +72,9 @@ function wrapMath06(math){
      if(body.slice(0,atOpen).endsWith(')</mo>')){cuts.push(atOpen);last=chars}
     }
     if('([{'.includes(t))parens++;else if(')]}'.includes(t))parens--;
-    if(depth===1&&!parens&&chars-last>=1){
+    if(depth===1&&(!parens||chars-last>=8&&/^[+−⋅⋆]$/.test(t))&&chars-last>=1){
      let sep=/^[,;]$/.test(t);
-     if(sep||/^(?:[=≡≈≠≤≥⩽⩾→⇒⇔<>∪∩]|&[gl]t;)$/.test(t)||chars-last>=4&&/^[+−⋅]$/.test(t)){
+     if(sep||/^(?:[=≡≈≠≤≥⩽⩾→⇒⇔<>∪∩]|&[gl]t;)$/.test(t)||chars-last>=4&&/^[+−⋅⋆]$/.test(t)){
       const cut=sep?body.indexOf('</mo>',at)+5:body.lastIndexOf('<mo',at);
       if(cut>0&&cut<body.length){cuts.push(cut);last=chars}
      }

@@ -63,3 +63,5 @@ body .module{scroll-margin-top:10px}.mod-text{min-width:0}
  .task.archive .math-run:has(mfrac):has(msub){font-size:.88em}
  .task .math-run:has(msubsup),.task .math-run:has(msqrt):has(mfrac){font-size:.92em}
 }
+
+@media screen and (max-width:440px){.task.archive .textline .math-run.long-frac08,.task.archive .textline .math-run:has(mtable),#task-A-09783 .textline .math-run{font-size:clamp(15px,4vw,17px)}}
