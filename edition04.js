@@ -2,6 +2,7 @@
 // Separate the availability of a proof from its editorial status.
 const needsScan=r=>!!(r.condition&&!r.reviewed&&!r.textSolution);
 function installEdition04(){
+ Object.assign(solutionFigures,program04.illustrations06);
  const seen=new Set(),hints=new Map();
  for(const x of window.program04.cards){
   let r=indexTasks.get(x.id);
@@ -17,11 +18,11 @@ function installEdition04(){
    idea:'',context:x.keepContext?r.context||'':'',answer:x.answer??(x.keepAnswer?r.answer||'':''),alt:'',method:'',example:null,editorial04:true,typed:!!oldScan,scanRequired:false,
    sourceScan:oldScan,sourceProof:oldSol,condition:null,solution:null,release:r.release||0,textSolution:x.sol});
  }
- program04.weeks.forEach((week,i)=>{for(const id of [...week.class,...week.home,week.hard])indexTasks.get(id).week05=i+1});const bank=window.omSheets,course=window.olympRoadmap;
+ for(const [g,weeks] of Object.entries(program04.yearWeeks))weeks.forEach((week,i)=>{for(const id of [...week.class,...week.home,week.hard]){const task=indexTasks.get(id);task.courseGrade=+g;task.courseWeek=i+1;if(+g===5)task.week05=i+1}});const bank=window.omSheets,course=window.olympRoadmap;
  bank['5.1'].review=['A-08119'];
  bank['5.3'].home[1]='M-1675';medianFigure04();bank['5.3'].review=['P53-01']; bank['8.1'].home=['A-03780','A-03698','A-03791'];window.omPractice['8.1']=['A-04194','A-03766','A-03792'];
  bank['5.3'].note='Сравните, как меняется номер места при одном обгоне и как меняется число платков после одного действия.';
- for(const [k,start] of Object.entries(program04.modules))course.modules[k].weeks=program04.weeks.slice(start-1,start+3).map(w=>w.title+'. '+w.goal);course.modules['5.2'].topics=['Анализ с конца','Арифметические модели','Логика и неполная информация'];course.tests['5.2'].pass='Отдельно проверьте обратный ход и полноту перебора. Для зачёта перебора нужны все варианты и объяснение, почему других нет.';
+ for(const [k,start] of Object.entries(program04.modules))course.modules[k].weeks=weeks06(k.split(".")[0]).slice(start-1,start+3).map(w=>w.title+'. '+w.goal);course.modules['5.2'].topics=['Анализ с конца','Арифметические модели','Логика и неполная информация'];course.tests['5.2'].pass='Отдельно проверьте обратный ход и полноту перебора. Для зачёта перебора нужны все варианты и объяснение, почему других нет.';
  course.tests['5.2'].review='Оцените четыре навыка по отдельности. Если в № 4 перечислены ответы без доказательства полноты, попросите разбить случаи по месту Гали и предложите новый сюжет. Пропущенный обратный ход проверьте на короткой цепочке с прямой проверкой.';
  course.tests['5.2'].items=['Выделить существенную подсказку','Обратить операции и проверить ответ','Обосновать исключения в таблице','Объяснить полноту перебора'];
  for(const r of db.tasks)if(r.hint)hints.set(r.hint,(hints.get(r.hint)||0)+1);
@@ -40,9 +41,58 @@ function hintPanel(r,title='Подсказка'){
 }
 function mathInline(x){
  if(/^\d{1,15}$/.test(x))return x;
- const math=pilotMath[x]||db.math[x]||solutionMath[x]||courseMath[x]||program04.math[x];
+ const math=program04.math[x]||pilotMath[x]||db.math[x]||solutionMath[x]||courseMath[x];
  if(!math||typeof math!=='string')return esc(x);
- return '<span class="math-run">'+math+'</span>';
+ return wrapMath06(math);
+}
+// Keep fractions, exponents and bracketed expressions together. For a long
+// calculation allow a line break before a relation or after a list separator.
+const wrapped06=new Map();
+function wrapMath06(math){
+ if(wrapped06.has(math))return wrapped06.get(math);
+ const run=m=>'<span class="math-run">'+m+'</span>';
+ let result=run(math);
+ const open='<math><mrow>',close='</mrow></math>';
+ if(math.length>135&&math.startsWith(open)&&math.endsWith(close)){
+  const body=math.slice(open.length,-close.length),cuts=[];
+  let depth=0,parens=0,chars=0,last=0;
+  for(const item of body.matchAll(/<\/?[\w-]+(?:\s[^<>]*)?\/?>|[^<>]+/g)){
+   const t=item[0],at=item.index;
+   if(t[0]==='<'){
+    if(depth===0&&!parens&&chars-last>=4&&t==='<mrow>'&&body.slice(0,at).endsWith(')</mo></mrow>')&&/^<mrow><mo[^>]*>\(<\/mo>/.test(body.slice(at))){
+     cuts.push(at);last=chars;
+    }
+    if(t.startsWith('</'))depth--;else if(!t.endsWith('/>'))depth++;
+    continue;
+   }
+   if(body.indexOf('</mo>',at)===at+t.length){
+    if(depth===1&&!parens&&t==='('&&chars-last>=4){
+     const atOpen=body.lastIndexOf('<mo',at);
+     if(body.slice(0,atOpen).endsWith(')</mo>')){cuts.push(atOpen);last=chars}
+    }
+    if('([{'.includes(t))parens++;else if(')]}'.includes(t))parens--;
+    if(depth===1&&!parens&&chars-last>=1){
+     let sep=/^[,;]$/.test(t);
+     if(sep||/^(?:[=≡≈≠≤≥→⇒⇔<>]|&[gl]t;)$/.test(t)||chars-last>6&&/^[+−⋅]$/.test(t)){
+      const cut=sep?body.indexOf('</mo>',at)+5:body.lastIndexOf('<mo',at);
+      if(cut>0&&cut<body.length){cuts.push(cut);last=chars}
+     }
+    }
+   }
+   chars+=t.length;
+  }
+  if(chars>11&&!depth&&!parens&&cuts.length){
+   const parts=[];let start=0;
+   for(const end of [...cuts,body.length]){
+    const part=body.slice(start,end);
+    if(part)parts.push(run(open+part+close));
+    start=end;
+   }
+   result=parts.join('<wbr>');
+  }
+ }
+ wrapped06.set(math,result);
+ return result;
 }
 function proofLabel(r){
  return r.checked?'Разбор проверен':r.state!=='full'?'Нет полного решения':needsScan(r)?'Решение на скане':r.kind==='Разбор до вычитки'?'До вычитки':'Решение';
@@ -54,7 +104,7 @@ function card04(r,own){
  }).join('');
  const scan=r.sourceScan?'<details class="original"><summary>Исходное условие</summary><img class="scan pending" alt="Архивное условие '+r.id+'" data-pic="'+esc(r.sourceScan)+'"></details>':'';
  const fig=(r.figure&&solutionFigures[r.figure]?solutionPreview(r):'')+(r.proofFig?'<div class="drawing">'+r.proofFig+'</div>':'');
- return '<article class="task batch archive" id="task-'+r.id+'"><div class="head">'+(own?'':'<a class="link" href="'+url(r.main)+'">'+esc(r.main)+'</a>')+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+(r.week05&&statusFilter===13?'<a class="link module-back" href="'+courseHash('plan',5)+'/'+Math.ceil(r.week05/4)+'/'+r.week05+'">Неделя '+r.week05+' · '+esc(program04.weeks[r.week05-1].title)+' →</a>':'')+src+
+ return '<article class="task batch archive" id="task-'+r.id+'"><div class="head">'+(own?'':'<a class="link" href="'+url(r.main)+'">'+esc(r.main)+'</a>')+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+(r.courseWeek&&statusFilter===8+r.courseGrade?'<a class="link module-back" href="'+courseHash('plan',r.courseGrade)+'/'+Math.ceil(r.courseWeek/4)+'/'+r.courseWeek+'">Неделя '+r.courseWeek+' · '+esc(weeks06(r.courseGrade)[r.courseWeek-1].title)+' →</a>':'')+src+
  (r.context?'<p class="precond">'+fmt(r.context)+'</p>':'')+'<p class="textline">'+fmt(r.q)+'</p>'+(r.fig?'<div class="drawing">'+r.fig+'</div>':'')+(r.art||[]).map(key=>'<img data-pic="'+esc(key)+'" class="scan pending" alt="Рисунок к условию">').join('')+(r.id==='M-1647'?'<p class="small">Редакция для тура. В исходной задаче расположение по кругу не уточнялось.</p>':'')+scan+hintPanel(r)+
  '<details class="proof-body"><summary>Решение</summary>'+fig+'<p class="textline">'+fmt(r.sol)+'</p>'+(r.answer?'<p><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+'<p class="small">'+proofLabel(r)+'</p></details>'+
  '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Скопировать условие</button><button class="action" data-sol="'+r.id+'">Скопировать решение</button><span class="code">'+r.id+'</span></div></article>';
@@ -118,7 +168,7 @@ function selectedWeek04(k){
  return start?(w>=start&&w<start+4&&Number.isInteger(w)&&location.hash.split('/')[page()==='plan'?4:1]===(page()==='plan'?k.split('.')[1]:k)?w:start):0;
 }
 function weekly04(k,w){
- const data=program04.weeks[w-1],s=data.class,h=data.home;
+ const data=weeks06(k.split('.')[0])[w-1],s=data.class,h=data.home;
  // The fourth in-class problem becomes an independent transfer on the shorter path.
  const cl=advanced?[s[0],s[2],s[3],data.hard]:s.slice(0,freq===1?3:4);
  const hw=advanced?[s[1],h[1],h[2],h[3],h[4],h[5],h[6]]:[...h];
@@ -133,13 +183,13 @@ function weekly04(k,w){
 function weekTabs04(k,w,part,teacher){
  const first=program04.modules[k];
  return '<div class="w-tabs" role="group" aria-label="Учебная неделя">'+Array.from({length:4},(_,i)=>{
- const j=first+i,href=part?courseHash('week',k)+'/'+j+(part==='all'?'':'/'+part)+(teacher?'/teacher':''):courseHash('plan',5)+'/'+k.split('.')[1]+'/'+j;
+ const j=first+i,href=part?courseHash('week',k)+'/'+j+(part==='all'?'':'/'+part)+(teacher?'/teacher':''):courseHash('plan',grade)+'/'+k.split('.')[1]+'/'+j;
  return '<a '+(w===j?'aria-current="page"':'')+' href="'+href+'">Нед. '+j+'</a>';
  }).join('')+'</div>';
 }
 const weekURL04=(k,w)=>courseHash('week',k)+'/'+w;
 function weekPanel04(k,mod){
- const w=selectedWeek04(k),d=program04.weeks[w-1],url=weekURL04(k,w);
+ const w=selectedWeek04(k),d=weeks06()[w-1],url=weekURL04(k,w);
  const stages=weekly04(k,w);
  const n=stages.class.flatMap(g=>g[1]).length;
  return weekTabs04(k,w)+
@@ -154,6 +204,11 @@ function context04(k,track){
  return '<div class="subline module-context">'+grade+' класс · '+track+' · '+freq+' '+(freq===1?'раз':'раза')+' в неделю</div>';
 }
 function recall04(k,mod){
+ if(grade>5&&program04.modules[k]){
+  const w=selectedWeek04(k),d=weeks06()[w-1],dest='/from/'+courseHash('plan',grade).slice(6)+'/'+k.split('.')[1]+'/'+w;
+  const items=d.recall.map((title,i)=>'<p><a class="link" href="#card/'+d.home[4+i]+dest+'">'+fmt(title.replace(/\.$/,''))+' ↗</a></p>').join('');
+  return '<div class="recall"><b>Повторение в ДЗ · неделя '+w+'</b>'+items+'<details class="week-detail"><summary>Когда вернуться к теме модуля</summary>'+mod.recall.map(t=>'<p>'+fmt(t)+'</p>').join('')+'</details></div>';
+ }
  const targets={
  '5.1':[['A-08119',2,'Восстановить таблицу и объяснить каждый запрет.'],['P52-08',5,'Найти все коды, разбив случаи по позиции двойки.']],
  '5.2':[['P52-17',6,'Обратить обмен и восстановить промежуточные количества.'],['P53-01',9,'Объяснить, как одна замена меняет число колёс, и проверить исходные числа.']], '5.3':[['A-07950',10,'Восстановить чётности по разности.'],['A-08010',13,'Найти, что сохраняется при изменении двух чисел.']], '5.4':[['A-06062',14,'Восстановить разрезание и проверить число квадратов.'],['L-088',17,'Использовать раскраску и предъявить укладку.']], '5.5':[['KZ-30',18,'Объяснить, сколько раз при подсчёте учтён каждый треугольник.'],['A-05448',21,'Разобрать запрет на ноль в старшем разряде.']], '5.6':[['M-0319',22,'Выразить число через десятки и единицы.'],['A-09776',25,'Совместить два признака делимости.']], '5.7':[['A-06232',26,'Уравнять кучки и объяснить ответный ход.'],['A-06281',29,'Обосновать, что симметричный ответ всегда допустим.']], '5.8':[['M-0126',30,'Проверить и верхнюю границу, и пример.'],['A-07517',33,'После окончания курса разобрать оценку по площади и построить укладку.']]
@@ -165,7 +220,7 @@ function recall04(k,mod){
  }).join('')+'</div>';
 }
 function weekGuide04(w){
- const d=program04.weeks[w-1];
+ const d=weeks06()[w-1];
  const plan=[null,'Начните с устной проверки. Первую задачу разберите вместе, последнюю предложите без подсказки. Одно решение из домашней работы попросите сдать письменно.',
  'На первой встрече сравните два хода решения. Вторую начните с разбора первой ошибки в домашнем задании. Завершите самостоятельной попыткой.',
  'После знакомства с методом попросите выбрать приём в новом сюжете. На третьей встрече дайте короткую самостоятельную работу, затем попросите устно защитить решение и дописать пропущенный шаг.'];
@@ -183,14 +238,14 @@ function studentFile04(ids,sol,sections,title,mode){
  const breaks=new Map();
  for(const [name,arr] of sections){breaks.set(i,name);i+=arr.length}
  tex=tex.replace('\\begin{enumerate}',()=> '\\begin{center}\\textbf{'+texProse(title)+'}\\end{center}\n\\begin{enumerate}');
- if(page()==='week'&&sol&&(mode==='class'||mode==='all')){const w=selectedWeek04(location.hash.split('/')[1]),d=program04.weeks[w-1];tex=tex.replace('\\end{enumerate}',()=>'\\end{enumerate}\n\\medskip\\noindent\\textbf{Усложнение.} '+texProse(d.strong)+'\n\n\\noindent\\textbf{Разбор.} '+texProse(d.strongKey)+'\n\n\\noindent\\textbf{Критерий.} '+texProse(d.check)+'\n')}return tex.replace(/^\\item /gm,()=>{
+ if(page()==='week'&&sol&&(mode==='class'||mode==='all')){const w=selectedWeek04(location.hash.split('/')[1]),d=weeks06()[w-1];tex=tex.replace('\\end{enumerate}',()=>'\\end{enumerate}\n\\medskip\\noindent\\textbf{Усложнение.} '+texProse(d.strong)+'\n\n\\noindent\\textbf{Разбор.} '+texProse(d.strongKey)+'\n\n\\noindent\\textbf{Критерий.} '+texProse(d.check)+'\n')}return tex.replace(/^\\item /gm,()=>{
   const name=breaks.get(n),id=ids[n++],pos=numbers.get(id);
   const t=(name?(mode==='all'&&name==='День 2'?'\\clearpage\n':'')+'\\item[] \\textbf{'+texProse(name)+'}\n':'');
   return t+'\\item[\\textbf{'+pos+'.}] '+(sol?'':'{\\footnotesize '+id+'}\\quad ');
  });
 }
 function drawTex04(r,file,web){
- if(!r.figure||!r.release)return '';
+ if(!r.figure||!(r.release||r.revision06))return '';
  const src='\n\\begin{center}\n'+solutionFigures[r.figure][1]+'\n\\end{center}\n';
  return file?'\n\\ifomdraw'+src+'\\else\\quad\\href{'+web+'}{Чертёж на сайте}\\fi\n':src;
 }

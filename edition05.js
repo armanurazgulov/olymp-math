@@ -3,18 +3,19 @@
 window.program04.cards=Array.from(new Map(window.program04.cards.map(card=>[card.id,card])).values());
 // A week is an absolute position in the school year. The module owns a group of four.
 const validWeek05=x=>/^(?:[1-9]|[12][0-9]|3[0-2])$/.test(x);
-const module05=w=>'5.'+Math.ceil(w/4);
-const tourLink05=w=>courseHash('test','5.'+Math.ceil(w/8)*2);
+const weeks06=(g=grade)=>program04.yearWeeks[g]||[];
+const module05=w=>grade+'.'+Math.ceil(w/4);
+const tourLink05=w=>courseHash('test',grade+'.'+Math.ceil(w/8)*2);
 function yearIndex05(){
  const active=Number(location.hash.split('/')[5]);
- const modules=db.plan.filter(x=>x.grade===5);
- return '<details class="year05"><summary>Календарь 5 класса · 32 недели</summary><div class="year05-list">'+modules.map(({block,title})=>{
+ const modules=db.plan.filter(x=>x.grade===grade);
+ return '<details class="year05"><summary>Календарь '+grade+' класса · 32 недели</summary><div class="year05-list">'+modules.map(({block,title})=>{
   const first=(block-1)*4;
-  return '<section><h4>'+esc(title)+'</h4>'+program04.weeks.slice(first,first+4).map(({title},i)=>{
+  return '<section><h4>'+esc(title)+'</h4>'+weeks06().slice(first,first+4).map(({title},i)=>{
    const w=first+i+1;
-   return '<a '+(w===active?'aria-current="page"':'')+' href="'+courseHash('plan',5)+'/'+block+'/'+w+'"><b>'+w+'</b><span>'+esc(title)+'</span></a>'
-  }).join('')+(block%2?'':'<a class="year05-test" href="'+tourLink05(first+4)+'">Тур '+(block/2)+' · '+esc(olympRoadmap.tests['5.'+block].time)+'</a>')+'</section>';
- }).join('')+'</div><a class="link" href="#tasks/year5">Все 384 задачи недельных листков →</a></details>';
+   return '<a '+(w===active?'aria-current="page"':'')+' href="'+courseHash('plan',grade)+'/'+block+'/'+w+'"><b>'+w+'</b><span>'+esc(title)+'</span></a>'
+  }).join('')+(block%2?'':'<a class="year05-test" href="'+tourLink05(first+4)+'">Тур '+(block/2)+' · '+esc(olympRoadmap.tests[grade+'.'+block].time)+'</a>')+'</section>';
+ }).join('')+'</div><a class="link" href="#tasks/year'+grade+'">Все 384 задачи недельных листков →</a></details>';
 }
 function guideExtras05(d,w){
  const nums=visibleNumbers04();
@@ -27,7 +28,7 @@ function guideExtras05(d,w){
 }
 function weekFooter05(w,mode,teacher){
  const link=j=>weekURL04(module05(j),j)+(mode==='all'?'':'/'+mode)+(teacher?'/teacher':'');
- const next=w<32?'<a class="link" href="'+link(w+1)+'">Неделя '+(w+1)+' →</a>':'<a class="link" href="'+courseHash('plan',6)+'">6 класс →</a>';
+ const next=w<32?'<a class="link" href="'+link(w+1)+'">Неделя '+(w+1)+' →</a>':'<a class="link" href="'+courseHash('plan',grade+1)+'">'+(grade+1)+' класс →</a>';
  return '<div role="navigation" class="step05" aria-label="Дальше по программе">'+(w>1?'<a class="link" href="'+link(w-1)+'">← Неделя '+(w-1)+'</a>':'')+
  (w%8===0?'<a class="action primary" href="'+tourLink05(w)+(teacher?'/teacher':'')+'">Тур '+(w/8)+'</a>':'')+next+'</div>';
 }

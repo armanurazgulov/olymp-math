@@ -44,7 +44,7 @@ function courseView(){
   const n=x.block,k=grade+'.'+n,mod=c.modules[k],test=c.tests[k],week=n*4-3;
   const hasWeeks=program04.modules[k],from='/from/'+courseHash('plan',grade).slice(6)+'/'+n+(hasWeeks?'/'+selectedWeek04(k):'');const topicLinks=mod.topics.map(t=>'<a href="'+url(t)+from+'">'+esc(t)+'</a>').join('');
   const warm=mod.needs.map(s=>{const [g,b]=String(s).split('.').map(Number),m=db.plan.find(z=>z.grade===g&&z.block===b);return m?'<a class="link" href="'+courseHash('plan',g)+'/'+b+'">'+s+' · '+esc(m.title)+'</a>':''}).filter(Boolean).join(' · ');
-  const actions='<div class="course-links"><a class="action" href="'+courseHash('sheet',k)+'">Подборка модуля · 11 задач</a>'+planRef(x)+'</div>';
+  const actions='<div class="course-links"><a class="action" href="'+courseHash('sheet',k)+'">'+(hasWeeks?'Обзор модуля · возможны повторы':'Подборка модуля · 11 задач')+'</a>'+planRef(x)+'</div>';
   const explore='<details class="week-detail"><summary>План четырёх недель</summary>'+(warm?'<p class="course-note">Опора на пройденное &nbsp; '+warm+'</p>':'')+'<ol>'+mod.weeks.map((s,i)=>'<li><span>Неделя '+(week+i)+'</span><div>'+fmt(s)+'</div></li>').join('')+'</ol><p><strong>Когда двигаться дальше. </strong>'+fmt(mod.check)+'</p><p><strong>Если пока трудно. </strong>'+fmt(mod.fix)+'</p></details>';
   const exam=test?'<div class="trial"><div><div class="subline">Тренировочная олимпиада '+(n/2)+' · '+esc(test.time)+'</div><h4>'+esc(test.title)+'</h4><p>'+fmt(test.pass)+'</p><details class="audit-detail"><summary>Как разобрать тур</summary><p>'+fmt(test.review)+'</p><ol>'+test.items.map(t=>'<li>'+fmt(t)+'</li>').join('')+'</ol></details></div><a class="action" href="'+courseHash('test',k)+'">Открыть тур ↗</a></div>':'';
   return '<article class="module" id="mod-'+n+'"><div class="mod-id">'+String(n).padStart(2,'0')+'</div><div class="mod-text">'+context04(k,track)+'<h3>'+esc(x.title)+'</h3>'+(hasWeeks?weekPanel04(k,mod):'<p class="mod-goal">'+fmt(x.goal)+'</p>'+actions+'<p class="course-note">Недели '+week+'–'+(week+3)+' · общий комплект на модуль</p>')+'<div class="course-topics">'+topicLinks+'</div>'+supplement04(k,from)+(hasWeeks?'':'<p>'+fmt(advanced?x.strong:x.base)+'</p>'+(advanced?'<p><b>Углубление. </b>'+fmt(mod.stretch)+'</p>':''))+recall04(k,mod)+explore+(hasWeeks?actions:'')+exam+'</div></article>'
@@ -52,7 +52,7 @@ function courseView(){
  const sourceList=Object.entries(c.sources).filter(([id,s])=>/^https?:\/\//.test(s.url)).map(([id,s])=>'<li><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title)+' ↗</a> '+esc(s.note)+'</li>').join('');
  return '<section class="course-page"><div class="course-kicker">Программа подготовки · 5–11 классы</div><h2>Путь к международной олимпиаде</h2><div class="years" role="group" aria-label="Год обучения">'+yearTabs+'</div><div class="course-intro"><div><span class="subline">'+grade+' класс · 32 недели · 4 тура</span><h3>'+esc(year.headline)+'</h3><p>'+fmt(year.goal)+'</p><p class="course-note">'+year.events.map(esc).join(' · ')+'</p></div><div class="preferences"><label>Уровень '+select('route',['Базовый маршрут','Сильный маршрут'],Number(advanced),'Маршрут')+'</label><label>Расписание '+select('freq',['1 занятие в неделю','2 занятия в неделю','3 занятия в неделю'],freq-1,'Частота занятий')+'</label></div></div>'+
  '<div class="course-context"><details><summary>С чего начать</summary><p>'+fmt(year.entry)+'</p><p>'+fmt(year.recovery)+'</p></details><details><summary>Занятия и домашняя работа</summary><p>'+fmt(rhythm.lessons)+'</p><p>'+fmt(rhythm.homework)+'</p><p>'+fmt(rhythm.feedback)+'</p></details></div>'+
- (grade===5?yearIndex05():'')+'<div class="tour04"><b>Туры</b>'+[2,4,6,8].map(i=>'<a class="link" href="'+courseHash('test',grade+'.'+i)+'">№ '+(i/2)+' · '+(4*i)+'-я неделя</a>').join('')+'</div><div class="course-index"><div class="subline">'+track+' · Перейти к модулю</div>'+db.plan.filter(m=>m.grade===grade).map(x=>'<button data-jump="'+x.block+'">'+x.block+'. '+esc(x.title)+'</button>').join('')+'</div>'+
+ (weeks06().length===32?yearIndex05():'')+'<div class="tour04"><b>Туры</b>'+[2,4,6,8].map(i=>'<a class="link" href="'+courseHash('test',grade+'.'+i)+'">№ '+(i/2)+' · '+(4*i)+'-я неделя</a>').join('')+'</div><div class="course-index"><div class="subline">'+track+' · Перейти к модулю</div>'+db.plan.filter(m=>m.grade===grade).map(x=>'<button data-jump="'+x.block+'">'+x.block+'. '+esc(x.title)+'</button>').join('')+'</div>'+
  blocks+'<div class="year-end"><div class="subline">Итог года</div><h3>'+esc(year.exit)+'</h3><a class="link" href="#tasks/imo">Задачи IMO и шорт-листа →</a> '+(grade<11?'<button class="action primary" data-next-year>Перейти в '+(grade+1)+' класс →</button>':'')+'</div><details class="sources"><summary>Методические ориентиры и архивы</summary><ul>'+sourceList+'</ul></details></section>'
 }
 function moduleJump(i){document.querySelector('#mod-'+Number(i))?.scrollIntoView({block:'start'})}
@@ -67,7 +67,7 @@ function assignment(){
  const test=window.olympRoadmap.tests[k];
  const w=page()==='week'?selectedWeek04(k):0;if(page()==='week'&&!w)return '<a href="#plan" class="link">К программе</a>'; const groups=lessonGroups();
  const chosen=groups.filter(([s,ids])=>ids?.length);
- const ids=chosen.flatMap(x=>x[1]),title=tour?test.title:w?program04.weeks[w-1].title:unit.title;
+ const ids=chosen.flatMap(x=>x[1]),title=tour?test.title:w?weeks06()[w-1].title:unit.title;
  const solutions=location.hash.endsWith('/teacher');
  const {mode}=sheetMode(),numbers=visibleNumbers04();
  const label=tour?'Тренировочная олимпиада '+(n/2):w?'Неделя '+w+' · '+(advanced?'Сильный':'Базовый')+' · '+freq+' '+(freq===1?'раз':'раза')+' в неделю':'Подборка модуля '+k;
@@ -75,12 +75,12 @@ function assignment(){
   const r=indexTasks.get(id),i=numbers.get(id);
   if(!r)return '';
   const src=r.refs.map(([event,place])=>esc([event,place].filter(Boolean).join(' · '))).join(' / ');
-  const fig=r.figure&&r.release?solutionPreview(r):'';
+  const fig=r.figure&&(r.release||r.revision06)?solutionPreview(r):'';
   const analysis=needsScan(r)?'<img class="scan pending" alt="Разбор '+r.id+'" data-pic="'+esc(r.solution)+'">':'<div>'+fig+'<p>'+fmt(r.textSolution||r.sol)+'</p>'+(r.proofFig?'<div class="drawing">'+r.proofFig+'</div>':'')+(r.answer?'<p><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+'</div>';
   return '<article class="statement-row" data-task="'+id+'"><span class="serial">'+i+'.</span><div><span class="permanent-id">'+esc(id)+'</span>'+(r.context?'<p>'+fmt(r.context)+'</p>':'')+'<p>'+fmt(r.q)+'</p>'+(src&&(!tour||solutions)?'<small>'+src+'</small>':'')+(r.fig?'<div class="drawing">'+r.fig+'</div>':'')+(r.art||[]).map(src=>'<img data-pic="'+esc(src)+'" class="scan pending" alt="Рисунок к условию">').join('')+(r.scanRequired?'<img data-pic="'+esc(r.condition)+'" class="scan pending" alt="Исходный рисунок">':'')+(solutions?'<div class="teacher-proof"><b>'+proofLabel(r)+'</b>'+hintPanel(r,'Как навести на решение')+analysis+(r.teacherNote?'<p class="point04"><strong>'+(tour?'Как оценивать. ':'На занятии. ')+'</strong>'+fmt(r.teacherNote)+'</p>':'')+'<a class="link" href="#card/'+id+'/from/'+g+'/'+Number(advanced)+'/'+freq+'/'+n+(w?'/'+w:'')+'">'+id+' · Открыть карточку ↗</a></div>':'')+'</div></article>'
  }).join('')+'</section>').join('');
  const root=w?weekURL04(k,w):courseHash(tour?'test':'sheet',k),href=root+(mode==='all'?'':'/'+mode);
- return '<section class="sheet-page read"><div class="sheet-nav"><a class="link" href="'+courseHash('plan',g)+'/'+n+(w?'/'+w:tour&&g===5?'/'+(n*4):'')+'">← '+g+' класс · Программа</a><a class="action" href="'+href+(solutions?'':'/teacher')+'">'+(solutions?'Только условия':'Показать решения')+'</a></div><div class="course-kicker">'+g+' класс · '+label+(tour?' · '+esc(test.time):'')+(solutions?' · Для преподавателя':'')+'</div><h2>'+esc(title)+'</h2>'+
+ return '<section class="sheet-page read"><div class="sheet-nav"><a class="link" href="'+courseHash('plan',g)+'/'+n+(w?'/'+w:tour&&program04.modules[k]?'/'+(n*4):'')+'">← '+g+' класс · Программа</a><a class="action" href="'+href+(solutions?'':'/teacher')+'">'+(solutions?'Только условия':'Показать решения')+'</a></div><div class="course-kicker">'+g+' класс · '+label+(tour?' · '+esc(test.time):'')+(solutions?' · Для преподавателя':'')+'</div><h2>'+esc(title)+'</h2>'+
  (w?weekTabs04(k,w,mode,solutions):'')+lessonNavigation(root,solutions)+'<div class="sheet-actions"><button class="action primary" data-print>'+(solutions?'PDF с решениями':'Печать / PDF')+'</button><button class="action" data-handout title="Автономный HTML только с условиями">Файл ученику · HTML</button><button class="action" data-export-lesson>'+(solutions?'Решения · .tex':'Условия · .tex')+'</button><button class="action" data-whole>В подборку · '+ids.length+'</button></div>'+
  '<p class="fine04">Файл ученику содержит только условия и открывается без интернета.</p>'+texWarning(ids,solutions)+quickNav04(ids,numbers)+(solutions?(w?weekGuide04(w):tour||mode==='all'?'<p class="mentor">'+fmt(tour?test.review:obj.note||unit.goal)+'</p>':''):'')+content+(w?weekFooter05(w,mode,solutions):'')+'</section>'
 }
@@ -129,7 +129,7 @@ document.addEventListener('click',e=>{
   const k=location.hash.split('/')[1],s=window.omSheets[k];
   const sections=lessonGroups(),{mode}=sheetMode();
   const w=page()==='week'?selectedWeek04(k):0;
-  const title=page()==='test'?window.olympRoadmap.tests[k].title:w?'Неделя '+w+'. '+program04.weeks[w-1].title:db.plan.find(x=>x.grade+'.'+x.block===k).title;
+  const title=page()==='test'?window.olympRoadmap.tests[k].title:w?'Неделя '+w+'. '+weeks06()[w-1].title:db.plan.find(x=>x.grade+'.'+x.block===k).title;
   const tex=studentFile04(ids,teacher,sections,title,mode);
 
 
