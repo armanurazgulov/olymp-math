@@ -75,7 +75,7 @@ function assignment(){
   const r=indexTasks.get(id),i=numbers.get(id);
   if(!r)return '';
   const src=r.refs.map(([event,place])=>esc([event,place].filter(Boolean).join(' · '))).join(' / ');
-  const fig=r.figure&&(r.release||r.revision06)?solutionPreview(r):'';
+  const fig=r.figure&&(r.release||r.revision06||r.revision07)?solutionPreview(r):'';
   const analysis=needsScan(r)?'<img class="scan pending" alt="Разбор '+r.id+'" data-pic="'+esc(r.solution)+'">':'<div>'+fig+'<p>'+fmt(r.textSolution||r.sol)+'</p>'+(r.proofFig?'<div class="drawing">'+r.proofFig+'</div>':'')+(r.answer?'<p><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+'</div>';
   return '<article class="statement-row" data-task="'+id+'"><span class="serial">'+i+'.</span><div><span class="permanent-id">'+esc(id)+'</span>'+(r.context?'<p>'+fmt(r.context)+'</p>':'')+'<p>'+fmt(r.q)+'</p>'+(src&&(!tour||solutions)?'<small>'+src+'</small>':'')+(r.fig?'<div class="drawing">'+r.fig+'</div>':'')+(r.art||[]).map(src=>'<img data-pic="'+esc(src)+'" class="scan pending" alt="Рисунок к условию">').join('')+(r.scanRequired?'<img data-pic="'+esc(r.condition)+'" class="scan pending" alt="Исходный рисунок">':'')+(solutions?'<div class="teacher-proof"><b>'+proofLabel(r)+'</b>'+hintPanel(r,'Как навести на решение')+analysis+(r.teacherNote?'<p class="point04"><strong>'+(tour?'Как оценивать. ':'На занятии. ')+'</strong>'+fmt(r.teacherNote)+'</p>':'')+'<a class="link" href="#card/'+id+'/from/'+g+'/'+Number(advanced)+'/'+freq+'/'+n+(w?'/'+w:'')+'">'+id+' · Открыть карточку ↗</a></div>':'')+'</div></article>'
  }).join('')+'</section>').join('');

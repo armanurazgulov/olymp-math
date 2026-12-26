@@ -28,7 +28,8 @@ function guideExtras05(d,w){
 }
 function weekFooter05(w,mode,teacher){
  const link=j=>weekURL04(module05(j),j)+(mode==='all'?'':'/'+mode)+(teacher?'/teacher':'');
- const next=w<32?'<a class="link" href="'+link(w+1)+'">Неделя '+(w+1)+' →</a>':'<a class="link" href="'+courseHash('plan',grade+1)+'">'+(grade+1)+' класс →</a>';
+ const days=grade===11&&w===32?[1,2].map(n=>'<a class="action" href="'+tourLink05(w)+'/day'+n+(teacher?'/teacher':'')+'">День '+n+'</a>').join(''):'';
+ const next=w<32?'<a class="link" href="'+link(w+1)+'">Неделя '+(w+1)+' →</a>':grade===11?'<a class="link" href="'+courseHash('plan',grade)+'">Календарь 11 класса</a>':'<a class="link" href="'+courseHash('plan',grade+1)+'">'+(grade+1)+' класс →</a>';
  return '<div role="navigation" class="step05" aria-label="Дальше по программе">'+(w>1?'<a class="link" href="'+link(w-1)+'">← Неделя '+(w-1)+'</a>':'')+
- (w%8===0?'<a class="action primary" href="'+tourLink05(w)+(teacher?'/teacher':'')+'">Тур '+(w/8)+'</a>':'')+next+'</div>';
+ (w%8===0?'<a class="action primary" href="'+tourLink05(w)+(teacher?'/teacher':'')+'">Тур '+(w/8)+'</a>':'')+days+next+'</div>';
 }

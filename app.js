@@ -397,7 +397,7 @@ zoom.onclick=e=>{if(e.target===zoom||e.target.matches('button'))zoom.close();els
 function solutionPreview(r){
  const [svg]=solutionFigures[r.figure];
  const title=r.caption||'Чертёж к задаче '+r.id;
- return '<figure class="solution-figure"><img decoding="async" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'" alt="'+esc(title)+'"><figcaption>'+(r.caption?esc(title)+' · ':'')+'<button class="link" data-tikz="'+r.figure+'">Копировать TikZ</button></figcaption></figure>';
+ return '<figure class="solution-figure"><img decoding="async" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'" alt="'+esc(title)+'"><figcaption>'+(r.caption?esc(title)+(/[.!?]$/.test(title)?' ':' · '):'')+'<button class="link" data-tikz="'+r.figure+'">Копировать TikZ</button></figcaption></figure>';
 }
 function workedCard(r,tag,related,refs,art){
  const changes=r.originalQ?'<details><summary>Исходная формулировка</summary><p class="textline">'+fmt(r.originalQ)+'</p></details>':'';
@@ -454,6 +454,7 @@ function task(r,own){
  (r.author?'<p class="small">Автор задачи · '+esc(r.author)+'</p>':'')+'</details>'+
  '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">'+ico('M9 9h12v12H9zM5 16H3V3h13v2')+'Скопировать условие</button><button class="action" data-sol="'+r.id+'">Скопировать решение</button><span class="code">'+r.id+'</span></div></article>';
 }
+function gradeForStatus07(s){return s>=13&&s<=16?s-8:s>=18&&s<=20?s-9:0}
 function matchesStatus(r){
  switch(statusFilter){
  case 1:return r.state==='full';
@@ -463,19 +464,19 @@ function matchesStatus(r){
  case 5:return !!r.release&&!!r.figure;
  case 6:return r.release===3;
  case 7:return !!r.typed;
- case 9:return r.kind==='Разбор до вычитки'; case 10:return !!r.editorial04&&(!r.revision05&&!r.revision06||r.from04); case 12:return !!r.revision05; case 13:case 14:case 15:case 16:return r.courseGrade===statusFilter-8; case 17:return !!r.revision06; case 11:return needsScan(r); case 8:return r.refs.some(ref=>ref[0]==='Международная математическая олимпиада');
+ case 9:return r.kind==='Разбор до вычитки'; case 10:return !!r.editorial04&&(!r.revision05&&!r.revision06&&!r.revision07||r.from04); case 12:return !!r.revision05; case 13:case 14:case 15:case 16:return r.courseGrade===statusFilter-8; case 17:return !!r.revision06; case 18:case 19:case 20:return r.courseGrade===statusFilter-9; case 21:return !!r.revision07; case 11:return needsScan(r); case 8:return r.refs.some(ref=>ref[0]==='Международная математическая олимпиада');
  default:return true;
  }
 }
 function problems(mode){
  const q=norm(query.value), words=q.split(/\s+/),t=mode==='topic'?topics[idx()]:null;
  const rows=db.tasks.filter(r=>(r.state!=='draft'||statusFilter===3||mode==='saved'||q===norm(r.id))&&(!batch||[0,3,2,1,0,5][batch]===(r.batch||0))&&matchesStatus(r)&&(mode!=='saved'||saved.has(r.id))&&(!t||r.main===t)&&(!level||level===r.level)&&(!source||r.refs.some(a=>a[0]===sources[source]))&&(!q||searchCard(r,words)));
- rows.sort((a,b)=>(statusFilter>=13&&statusFilter<=16?a.courseWeek-b.courseWeek:0)||a.level-b.level||(t&&editions.has(t)?(a.number??Infinity)-(b.number??Infinity):q?Number(!!b.reviewed)-Number(!!a.reviewed):0));
- const title=q?'Результаты поиска':mode==='saved'?'Избранное':statusFilter===4?'Новые разборы':statusFilter===5?'Новые разборы с чертежами':statusFilter===6?'Разборы · выпуск 03':statusFilter===7?'Оцифрованные условия':statusFilter===8?'IMO и шорт-лист':statusFilter===9?'До вычитки':statusFilter===10?'Выпуск 04':statusFilter===12?'Выпуск 05':statusFilter===17?'Выпуск 06':statusFilter>=13&&statusFilter<=16?(statusFilter-8)+' класс · 32 недели':statusFilter===11?'Решения в сканах':statusFilter===2?'Без полного решения':'Все задачи';
+ rows.sort((a,b)=>(gradeForStatus07(statusFilter)?a.courseWeek-b.courseWeek:0)||a.level-b.level||(t&&editions.has(t)?(a.number??Infinity)-(b.number??Infinity):q?Number(!!b.reviewed)-Number(!!a.reviewed):0));
+ const title=q?'Результаты поиска':mode==='saved'?'Избранное':statusFilter===4?'Новые разборы':statusFilter===5?'Новые разборы с чертежами':statusFilter===6?'Разборы · выпуск 03':statusFilter===7?'Оцифрованные условия':statusFilter===8?'IMO и шорт-лист':statusFilter===9?'До вычитки':statusFilter===10?'Выпуск 04':statusFilter===12?'Выпуск 05':statusFilter===17?'Выпуск 06':statusFilter===21?'Выпуск 07':gradeForStatus07(statusFilter)?gradeForStatus07(statusFilter)+' класс · 32 недели':statusFilter===11?'Решения в сканах':statusFilter===2?'Без полного решения':'Все задачи';
  const h=t?theory(t):(q&&mode!=='saved'?shelf(-1,q):'')+'<h2>'+title+'</h2>';
  const available=new Set(db.tasks.filter(r=>(mode!=='saved'||saved.has(r.id))&&(!t||r.main===t)).flatMap(r=>r.refs.map(x=>x[0])));
  const pick=available.size||source?'<select id="source" aria-label="Олимпиада">'+sources.map((s,i)=>i===0||available.has(s)||i===source?'<option value="'+i+'" '+(source===i?'selected':'')+'>'+esc(i===0?'Фильтр по олимпиаде':s)+'</option>':'').join('')+'</select>':'';
- const opts=editions.has(t)?'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>':'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('statusFilter',['Все материалы','С решением','Без полного решения','Черновики','Все новые разборы','Новые с чертежом','Выпуск 03','Оцифрованные условия','IMO и шорт-лист','До вычитки','Выпуск 04','Решение сканом','Выпуск 05',...[5,6,7,8].map(g=>g+' класс · 32 недели'),'Выпуск 06'],statusFilter,'Наличие решения')+select('batch',batchLabels,batch,'Подборка')+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>';
+ const opts=editions.has(t)?'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>':'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('statusFilter',['Все материалы','С решением','Без полного решения','Черновики','Все новые разборы','Новые с чертежом','Выпуск 03','Оцифрованные условия','IMO и шорт-лист','До вычитки','Выпуск 04','Решение сканом','Выпуск 05',...[5,6,7,8].map(g=>g+' класс · 32 недели'),'Выпуск 06',...[9,10,11].map(g=>g+' класс · 32 недели'),'Выпуск 07'],statusFilter,'Наличие решения')+select('batch',batchLabels,batch,'Подборка')+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>';
  const empty=mode==='saved'&&!saved.size?'<p>Отмечайте задачи значком закладки. Они сохранятся в этом браузере.</p><a class="link" href="#tasks">Посмотреть задачи</a>':'<p>Задач по этим условиям пока нет.</p><button class="link" id="reset">Сбросить фильтры</button>';
  return '<section class="read">'+h+(mode==='saved'&&saved.size?'<p class="muted">Сохранено в этом браузере</p>':'')+opts+(rows.length?rows.slice(0,limit).map(r=>task(r,t)).join(''):'<div class="empty">'+empty+'</div>')+(rows.length>limit?'<div class="tagline"><button id="more" class="action primary">Показать ещё '+Math.min(rows.length-limit,15)+'</button><span class="small">Показано '+limit+' из '+rows.length+'</span></div>':'')+(editions.has(t)||rows.slice(0,limit).some(r=>r.reviewed)?toolbar():'')+'</section>';
 }
@@ -498,7 +499,7 @@ function draw(){
 }
 function reset(){level=source=0;limit=15;query.value='';draw()}
 function routeFilter(){
- return location.hash==='#tasks/new'?4:location.hash==='#tasks/figures'?5:location.hash==='#tasks/03'?6:location.hash==='#tasks/text'?7:location.hash==='#tasks/imo'?8:location.hash==='#tasks/proof'?9:location.hash==='#tasks/04'?10:location.hash==='#tasks/scans'?11:location.hash==='#tasks/05'?12:location.hash==='#tasks/06'?17:/^#tasks\/year[5-8]$/.test(location.hash)?8+Number(location.hash.at(-1)):0;
+ return location.hash==='#tasks/new'?4:location.hash==='#tasks/figures'?5:location.hash==='#tasks/03'?6:location.hash==='#tasks/text'?7:location.hash==='#tasks/imo'?8:location.hash==='#tasks/proof'?9:location.hash==='#tasks/04'?10:location.hash==='#tasks/scans'?11:location.hash==='#tasks/05'?12:location.hash==='#tasks/06'?17:location.hash==='#tasks/07'?21:/^#tasks\/year(?:[5-9]|10|11)$/.test(location.hash)?yearStatus07(Number(location.hash.slice(11))):0;
 }
 function navigate(){if(basket.open)basket.close();if(sampleBox.open)sampleBox.close();if(zoom.open)zoom.close();rememberCourse();batch=0;statusFilter=routeFilter();if(restoreList04())return;reset();scrollTo(0,0);toModule()}
 addEventListener('hashchange',navigate);

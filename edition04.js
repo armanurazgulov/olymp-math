@@ -1,8 +1,9 @@
 'use strict';
 // Separate the availability of a proof from its editorial status.
 const needsScan=r=>!!(r.condition&&!r.reviewed&&!r.textSolution);
+function yearStatus07(g){return g+(g>8?9:8)}
 function installEdition04(){
- Object.assign(solutionFigures,program04.illustrations06);
+ Object.assign(solutionFigures,program04.illustrations06,program04.illustrations07);
  const seen=new Set(),hints=new Map();
  for(const x of window.program04.cards){
   let r=indexTasks.get(x.id);
@@ -53,7 +54,7 @@ function wrapMath06(math){
  const run=m=>'<span class="math-run">'+m+'</span>';
  let result=run(math);
  const open='<math><mrow>',close='</mrow></math>';
- if(math.length>135&&math.startsWith(open)&&math.endsWith(close)){
+ if(math.length>78&&math.startsWith(open)&&math.endsWith(close)){
   const body=math.slice(open.length,-close.length),cuts=[];
   let depth=0,parens=0,chars=0,last=0;
   for(const item of body.matchAll(/<\/?[\w-]+(?:\s[^<>]*)?\/?>|[^<>]+/g)){
@@ -73,7 +74,7 @@ function wrapMath06(math){
     if('([{'.includes(t))parens++;else if(')]}'.includes(t))parens--;
     if(depth===1&&!parens&&chars-last>=1){
      let sep=/^[,;]$/.test(t);
-     if(sep||/^(?:[=≡≈≠≤≥→⇒⇔<>]|&[gl]t;)$/.test(t)||chars-last>6&&/^[+−⋅]$/.test(t)){
+     if(sep||/^(?:[=≡≈≠≤≥⩽⩾→⇒⇔<>∪∩]|&[gl]t;)$/.test(t)||chars-last>=4&&/^[+−⋅]$/.test(t)){
       const cut=sep?body.indexOf('</mo>',at)+5:body.lastIndexOf('<mo',at);
       if(cut>0&&cut<body.length){cuts.push(cut);last=chars}
      }
@@ -81,7 +82,7 @@ function wrapMath06(math){
    }
    chars+=t.length;
   }
-  if(chars>11&&!depth&&!parens&&cuts.length){
+  if(chars>=10&&!depth&&!parens&&cuts.length){
    const parts=[];let start=0;
    for(const end of [...cuts,body.length]){
     const part=body.slice(start,end);
@@ -104,7 +105,7 @@ function card04(r,own){
  }).join('');
  const scan=r.sourceScan?'<details class="original"><summary>Исходное условие</summary><img class="scan pending" alt="Архивное условие '+r.id+'" data-pic="'+esc(r.sourceScan)+'"></details>':'';
  const fig=(r.figure&&solutionFigures[r.figure]?solutionPreview(r):'')+(r.proofFig?'<div class="drawing">'+r.proofFig+'</div>':'');
- return '<article class="task batch archive" id="task-'+r.id+'"><div class="head">'+(own?'':'<a class="link" href="'+url(r.main)+'">'+esc(r.main)+'</a>')+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+(r.courseWeek&&statusFilter===8+r.courseGrade?'<a class="link module-back" href="'+courseHash('plan',r.courseGrade)+'/'+Math.ceil(r.courseWeek/4)+'/'+r.courseWeek+'">Неделя '+r.courseWeek+' · '+esc(weeks06(r.courseGrade)[r.courseWeek-1].title)+' →</a>':'')+src+
+ return '<article class="task batch archive" id="task-'+r.id+'"><div class="head">'+(own?'':'<a class="link" href="'+url(r.main)+'">'+esc(r.main)+'</a>')+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+(r.courseWeek&&statusFilter===yearStatus07(r.courseGrade)?'<a class="link module-back" href="'+courseHash('plan',r.courseGrade)+'/'+Math.ceil(r.courseWeek/4)+'/'+r.courseWeek+'">Неделя '+r.courseWeek+' · '+esc(weeks06(r.courseGrade)[r.courseWeek-1].title)+' →</a>':'')+src+
  (r.context?'<p class="precond">'+fmt(r.context)+'</p>':'')+'<p class="textline">'+fmt(r.q)+'</p>'+(r.fig?'<div class="drawing">'+r.fig+'</div>':'')+(r.art||[]).map(key=>'<img data-pic="'+esc(key)+'" class="scan pending" alt="Рисунок к условию">').join('')+(r.id==='M-1647'?'<p class="small">Редакция для тура. В исходной задаче расположение по кругу не уточнялось.</p>':'')+scan+hintPanel(r)+
  '<details class="proof-body"><summary>Решение</summary>'+fig+'<p class="textline">'+fmt(r.sol)+'</p>'+(r.answer?'<p><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+'<p class="small">'+proofLabel(r)+'</p></details>'+
  '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Скопировать условие</button><button class="action" data-sol="'+r.id+'">Скопировать решение</button><span class="code">'+r.id+'</span></div></article>';
@@ -245,7 +246,7 @@ function studentFile04(ids,sol,sections,title,mode){
  });
 }
 function drawTex04(r,file,web){
- if(!r.figure||!(r.release||r.revision06))return '';
+ if(!r.figure||!(r.release||r.revision06||r.revision07))return '';
  const src='\n\\begin{center}\n'+solutionFigures[r.figure][1]+'\n\\end{center}\n';
  return file?'\n\\ifomdraw'+src+'\\else\\quad\\href{'+web+'}{Чертёж на сайте}\\fi\n':src;
 }
@@ -285,7 +286,7 @@ async function downloadHandout04(btn){
  }
  const html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'">'+
- '<title>'+esc(title)+'</title><style>body{margin:0 auto;padding:24px;max-width:780px;color:#153237;font:20px/1.53 Georgia,serif}header,h2,small{font:600 14px/1.5 system-ui,sans-serif;letter-spacing:.02em;color:#006658}h1{font:normal clamp(27px,5vw,39px)/1.16 Georgia,serif;margin:12px 0 30px}h2{font-size:17px;margin:20px 0 6px}article{display:grid;grid-template-columns:30px minmax(0,1fr);padding:14px 0;border-top:1px solid #c9d6d3}p{margin:0;white-space:pre-line;overflow-wrap:anywhere}p+p{margin-top:7px}small{float:right;color:#546765;margin:5px 0 3px 12px;font-size:12px}img,svg{display:block;max-width:100%;height:auto;max-height:300px;margin:15px auto}math{overflow:visible}.math-run{display:inline-block;vertical-align:middle;line-height:1.28;max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:.38em;margin-block:-.22em}.math-run:has(munder){padding-block:.82em}@media(max-width:500px){body{padding:16px;font-size:18px}}@page{size:A4;margin:14mm}@media print{body{padding:0;font:14pt/1.36 "Times New Roman",serif;color:#000}h2,h1{break-after:avoid}article{break-inside:avoid;padding:7pt 0;border:0}section+section h2{margin-top:13pt}.math-run{overflow:visible}small{font-size:8pt}'+(isTour?'section+section{break-before:page}':'')+'}</style></head>'+
+ '<title>'+esc(title)+'</title><style>body{margin:0 auto;padding:24px;max-width:780px;color:#153237;font:20px/1.53 Georgia,serif}header,h2,small{font:600 14px/1.5 system-ui,sans-serif;letter-spacing:.02em;color:#006658}h1{font:normal clamp(27px,5vw,39px)/1.16 Georgia,serif;margin:12px 0 30px}h2{font-size:17px;margin:20px 0 6px}article{display:grid;grid-template-columns:30px minmax(0,1fr);padding:14px 0;border-top:1px solid #c9d6d3}p{margin:0;white-space:pre-line;overflow-wrap:anywhere}p+p{margin-top:7px}small{float:right;color:#546765;margin:5px 0 3px 12px;font-size:12px}img,svg{display:block;max-width:100%;height:auto;max-height:300px;margin:15px auto}math{overflow:visible}.math-run{display:inline-block;vertical-align:middle;line-height:1.28;max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:.38em;margin-block:-.22em}.math-run:has(munder),.math-run:has(mover){padding-block:.82em}@media(max-width:500px){body{padding:16px;font-size:18px}}@page{size:A4;margin:14mm}@media print{body{padding:0;font:14pt/1.36 "Times New Roman",serif;color:#000}h2,h1{break-after:avoid}article{break-inside:avoid;padding:7pt 0;border:0}section+section h2{margin-top:13pt}.math-run{overflow:visible}small{font-size:8pt}'+(isTour?'section+section{break-before:page}':'')+'}</style></head>'+
  '<body><header>'+esc(label)+'</header><h1>'+esc(title)+'</h1>'+(writeOne?'<p>Запишите полное решение одной задачи из домашней работы.</p>':'')+body+'</body></html>';
  const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=UTF-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
  }catch{notice('Не удалось собрать полный файл. Проверьте подключение и повторите попытку.')}
