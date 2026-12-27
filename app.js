@@ -103,7 +103,7 @@ for (const [id,delta] of Object.entries(program04.updates08)) {
  r.sec=sectionsByTopic.get(r.main);
  if(!r.sol||!r.q)throw Error('Нет решения или условия · '+id);
 }
-installEdition04(); install09(); for(const r of db.tasks)if(r.q)edited.set(r.id,r);
+installEdition04(); install09(); install10(); for(const r of db.tasks)if(r.q)edited.set(r.id,r);
 const batchLabels=['Весь каталог',...['Из архива','Подборка','Первая подборка','Исходная подборка','Новые задачи'].map((name,i)=>name+' · '+db.tasks.filter(x=>(x.batch||0)===[3,2,1,0,5][i]).length.toLocaleString('ru-RU'))];
 const $=s=>document.querySelector(s), main=$('#main'), query=$('#query');
 const sections=Object.keys(db.groups),topics=Object.keys(db.theory);
@@ -238,13 +238,13 @@ function sheetSync(){
  document.querySelectorAll('[data-pick]').forEach(b=>b.outerHTML=pickBtn(edited.get(b.dataset.pick)));
  document.querySelectorAll('[data-show-sheet]').forEach(b=>b.textContent='Подборка · '+sheet.length);
 }
-function output(sol,file,ids=sheet){
- const entries=ids.map(id=>{
+function output(sol,file,ids=sheet,opener=""){
+ const entries=ids.map((id,j)=>{
  const r=edited.get(id);
  const web='https://armanurazgulov.github.io/olymp-math/\\#card/'+r.id;
- const question=texProse((r.context?r.context+' ':'')+r.q)+((r.scanRequired||r.art?.length||r.fig)?' \\href{'+web+'}{[Рисунок]}':'');
+ const question=(opener&&!j?'\\textbf{Идея.} '+texProse(opener)+'\\par\\nobreak\n':'')+texProse((r.context?r.context+' ':'')+r.q)+((r.scanRequired||r.art?.length||r.fig)?' \\href{'+web+'}{[Рисунок]}':'');
  const solution=r.condition&&!r.reviewed?(texProse(r.textSolution)||'\\href{'+web+'}{Открыть печатный разбор}'):(r.state==='full'?texProse(r.sol):'Полный разбор пока не добавлен.');
- return '\\item '+(sol?'\\textbf{'+id+'.} '+solution+drawTex04(r,file,web)+(r.answer?'\n\\textbf{Ответ.} '+texProse(r.answer):''):question)
+ return '\\item '+(sol?'\\textbf{'+id+'.} '+solution+drawTex04(r,file,web)+(r.plate10?' \\href{'+web+'}{[Рисунок к решению]}':'')+(r.answer?'\n\\textbf{Ответ.} '+texProse(r.answer):''):question)
  }).join('\n\n');
  const body='\\begin{enumerate}\n'+entries+'\n\\end{enumerate}';
  if(!file)return body;
@@ -378,8 +378,8 @@ function photoCard(r,tag,related){
  const image=scan(r.condition,'Исходное условие '+r.id);
  const original=r.corrected09?'':r.scanRequired||!r.typed?image:'<details class="original"><summary>Скан условия</summary>'+image+'</details>';
  return '<article class="task batch photo" id="task-'+r.id+'"><div class="head">'+tag+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+refs+(r.context?'<p class="precond">'+fmt(r.context)+'</p>':'')+
- (r.typed?'<p class="textline">'+fmt(r.q)+'</p>':'')+(r.scanNote?'<p class="scan-note">'+fmt(r.scanNote)+'</p>':'')+original+
- hintPanel(r,caption)+'<details><summary>Решение</summary>'+(r.textSolution?'<p>'+fmt(r.textSolution)+'</p>'+(r.answer?'<p><b>Ответ. </b>'+fmt(r.answer)+'</p>':''):scan(r.solution,'Разбор задачи '+r.id))+support+'<p class="small">'+proofLabel(r)+(needsScan(r)?' · скан':'')+'</p>'+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+'<div class="tools">'+(r.textSolution?'<button class="action" data-sol="'+r.id+'">Скопировать решение</button>':buttons(r.solution,true))+'</div></details><div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Условие · LaTeX</button><button class="action" data-share="'+r.id+'">Ссылка</button>'+(r.corrected09?'':'<button class="action" data-dl="'+esc(r.condition)+'">Скачать скан</button>')+'<span class="code">'+r.id+'</span></div></article>'
+ (r.typed?'<p class="textline">'+fmt(r.q)+'</p>':'')+(r.fig?'<div class="drawing p10-figure">'+r.fig+'</div>':'')+(r.scanNote?'<p class="scan-note">'+fmt(r.scanNote)+'</p>':'')+original+
+ hintPanel(r,caption)+'<details><summary>Решение</summary>'+(r.textSolution?'<p>'+fmt(r.textSolution)+'</p>'+(r.answer?'<p><b>Ответ. </b>'+fmt(r.answer)+'</p>':''):scan(r.solution,'Разбор задачи '+r.id))+original10(r)+support+'<p class="small">'+proofLabel(r)+(needsScan(r)?' · скан':'')+'</p>'+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+'<div class="tools">'+(r.textSolution?'<button class="action" data-sol="'+r.id+'">Скопировать решение</button>':buttons(r.solution,true))+'</div></details><div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Условие · LaTeX</button><button class="action" data-share="'+r.id+'">Ссылка</button>'+(r.corrected09?'':'<button class="action" data-dl="'+esc(r.condition)+'">Скачать скан</button>')+'<span class="code">'+r.id+'</span></div></article>'
 }
 async function asPNG(key){
  const img=new Image();img.src=await loadPicture(key);await img.decode();
@@ -416,10 +416,10 @@ function workedCard(r,tag,related,refs,art){
  const fig=r.figure?solutionPreview(r):'';
  const methods=related?'<p class="small">Связанные темы · '+related+'</p>':'';
  return '<article class="task batch archive worked" id="task-'+r.id+'"><div class="head">'+tag+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+
- '<div class="kind full">'+(r.type?'Теория · ':'')+'С решением · выпуск 0'+(r.revision08?8:r.release)+' <span>'+proofLabel(r)+'</span></div>'+refs+
+ '<div class="kind full">'+(r.type?'Теория · ':'')+'С решением · выпуск '+String(r.revision08?8:r.release).padStart(2,'0')+' <span>'+proofLabel(r)+'</span></div>'+refs+
  '<p class="textline">'+fmt(r.q)+'</p>'+art+changes+
  hintPanel(r)+methods+
- '<details class="proof-body"><summary>Решение'+(r.figure?' с чертежом':'')+'</summary>'+fig+'<p class="textline">'+fmt(r.sol)+'</p>'+answer+info+
+ '<details class="proof-body"><summary>Решение'+(r.figure?' с чертежом':'')+'</summary>'+fig+'<p class="textline">'+fmt(r.sol)+'</p>'+answer+info+(r.second10?'<details class="p10-alternative"><summary>Другой способ · '+esc(r.secondLabel)+'</summary><p class="textline">'+fmt(r.second10)+'</p></details>':'')+
  '<button class="action" data-sol="'+r.id+'">Скопировать решение</button></details>'+
  '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Условие · LaTeX</button><button class="action" data-share="'+r.id+'">Ссылка</button><span class="code">'+r.id+'</span></div></article>';
 }
@@ -474,7 +474,7 @@ function matchesStatus(r){
  case 5:return !!r.release&&!!r.figure;
  case 6:return r.release===3;
  case 7:return !!r.typed;
- case 9:return r.kind==='Разбор до вычитки'; case 10:return !!r.editorial04&&(!r.revision05&&!r.revision06&&!r.revision07||r.from04); case 12:return !!r.revision05; case 13:case 14:case 15:case 16:return r.courseGrade===statusFilter-8; case 17:return !!r.revision06; case 18:case 19:case 20:return r.courseGrade===statusFilter-9; case 21:return !!r.revision07; case 22:return !!r.revision08; case 23:return r.release===8; case 24:return !!r.checked; case 25:return r.release===8&&!!r.figure; case 26:return r.release===8&&r.type==='Теория'; case 27:return r.audit.math!=='checked'; case 28:return r.release===9; case 29:return r.known09||r.release===9&&r.refs.length>0; case 11:return needsScan(r); case 8:return r.refs.some(ref=>ref[0]==='Международная математическая олимпиада');
+ case 9:return r.kind==='Разбор до вычитки'; case 10:return !!r.editorial04&&(!r.revision05&&!r.revision06&&!r.revision07||r.from04); case 12:return !!r.revision05; case 13:case 14:case 15:case 16:return r.courseGrade===statusFilter-8; case 17:return !!r.revision06; case 18:case 19:case 20:return r.courseGrade===statusFilter-9; case 21:return !!r.revision07; case 22:return !!r.revision08; case 23:return r.release===8; case 24:return !!r.checked; case 25:return r.release===8&&!!r.figure; case 26:return r.release===8&&r.type==='Теория'; case 27:return r.audit.math!=='checked'; case 28:return r.release===9; case 29:return r.known09||r.release===9&&r.refs.length>0; case 11:return r.transcribed||needsScan(r); case 30:return r.release===10;case 31:return !!r.refs.length;case 32:return !!r.personalHint;case 33:return !!(r.fig||r.figure||r.plate10||r.art?.length||r.proofFig); case 8:return r.refs.some(ref=>ref[0]==='Международная математическая олимпиада');
  default:return true;
  }
 }
@@ -482,14 +482,14 @@ function problems(mode){
  const q=norm(query.value), words=q.split(/\s+/),t=mode==='topic'?topics[idx()]:null;
  const rows=db.tasks.filter(r=>(r.state!=='draft'||statusFilter===2||statusFilter===3||mode==='saved'||q===norm(r.id))&&(!batch||[0,3,2,1,0,5][batch]===(r.batch||0))&&matchesStatus(r)&&(mode!=='saved'||saved.has(r.id))&&(!t||r.main===t)&&(!level||level===r.level)&&(!source||r.refs.some(a=>a[0]===sources[source]))&&(!q||searchCard(r,words)));
  rows.sort((a,b)=>(gradeForStatus07(statusFilter)?a.courseWeek-b.courseWeek:0)||a.level-b.level||(t&&editions.has(t)?(a.number??Infinity)-(b.number??Infinity):q?Number(!!b.reviewed)-Number(!!a.reviewed):0));
- const title=q?'Результаты поиска':mode==='saved'?'Избранное':statusFilter===4?'Новые разборы':statusFilter===5?'Новые разборы с чертежами':statusFilter===6?'Разборы · выпуск 03':statusFilter===7?'Оцифрованные условия':statusFilter===8?'IMO и шорт-лист':statusFilter===9?'До вычитки':statusFilter===10?'Выпуск 04':statusFilter===12?'Выпуск 05':statusFilter===17?'Выпуск 06':statusFilter===21?'Выпуск 07':statusFilter===22?'Выпуск 08':statusFilter===23?'Новые решения · 08':statusFilter===24?'Проверенные разборы':statusFilter===25?'Чертежи · выпуск 08':statusFilter===26?'Теория · выпуск 08':statusFilter===27?'Ожидают проверки':statusFilter===28?'Выпуск 09':statusFilter===29?'Новые олимпиады · 09':gradeForStatus07(statusFilter)?gradeForStatus07(statusFilter)+' класс · 32 недели':statusFilter===11?'Решения в сканах':statusFilter===2?'Без полного решения':'Все задачи';
+ const title=q?'Результаты поиска':mode==='saved'?'Избранное':statusFilter===4?'Новые разборы':statusFilter===5?'Новые разборы с чертежами':statusFilter===6?'Разборы · выпуск 03':statusFilter===7?'Оцифрованные условия':statusFilter===8?'IMO и шорт-лист':statusFilter===9?'До вычитки':statusFilter===10?'Выпуск 04':statusFilter===12?'Выпуск 05':statusFilter===17?'Выпуск 06':statusFilter===21?'Выпуск 07':statusFilter===22?'Выпуск 08':statusFilter===23?'Новые решения · 08':statusFilter===24?'Проверенные разборы':statusFilter===25?'Чертежи · выпуск 08':statusFilter===26?'Теория · выпуск 08':statusFilter===27?'Ожидают проверки':statusFilter===28?'Выпуск 09':statusFilter===29?'Новые олимпиады · 09':statusFilter===30?'Олимпиадные задачи · выпуск 10':statusFilter===31?'Задачи олимпиад':statusFilter===32?'Задачи с подсказкой':statusFilter===33?'Задачи с рисунком':gradeForStatus07(statusFilter)?gradeForStatus07(statusFilter)+' класс · 32 недели':statusFilter===11?'Решения со сканов · выпуск 10':statusFilter===2?'Без полного решения':'Все задачи';
  const h=t?theory(t):(q&&mode!=='saved'?shelf(-1,q):'')+'<h2>'+title+'</h2>';
  const available=new Set(db.tasks.filter(r=>(mode!=='saved'||saved.has(r.id))&&(!t||r.main===t)).flatMap(r=>r.refs.map(x=>x[0])));
  const pick=available.size||source?'<select id="source" aria-label="Олимпиада">'+sources.map((s,i)=>i===0||available.has(s)||i===source?'<option value="'+i+'" '+(source===i?'selected':'')+'>'+esc(i===0?'Фильтр по олимпиаде':s)+'</option>':'').join('')+'</select>':'';
- const opts=editions.has(t)?'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>':'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('statusFilter',['Все материалы','С решением','Без полного решения','Черновики','Все новые разборы','Новые с чертежом','Выпуск 03','Оцифрованные условия','IMO и шорт-лист','До вычитки','Выпуск 04','Решение сканом','Выпуск 05',...[5,6,7,8].map(g=>g+' класс · 32 недели'),'Выпуск 06',...[9,10,11].map(g=>g+' класс · 32 недели'),'Выпуск 07','Выпуск 08','Новые решения · 08','Проверенные разборы','Чертежи · выпуск 08','Теория · выпуск 08','Ожидают проверки','Выпуск 09','Новые олимпиады · 09'],statusFilter,'Наличие решения')+select('batch',batchLabels,batch,'Подборка')+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>';
+ const opts=editions.has(t)?'<div class="opts"><strong>'+count(rows.length)+'</strong>'+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>':'<div class="opts"><strong>'+count(rows.length)+'</strong>'+statusSelect10(['Все материалы','С решением','Без полного решения','Черновики','Все новые разборы','Новые с чертежом','Выпуск 03','Оцифрованные условия','IMO и шорт-лист','До вычитки','Выпуск 04','Выпуск 10 · со скана в текст','Выпуск 05',...[5,6,7,8].map(g=>g+' класс · 32 недели'),'Выпуск 06',...[9,10,11].map(g=>g+' класс · 32 недели'),'Выпуск 07','Выпуск 08','Новые решения · 08','Проверенные разборы','Чертежи · выпуск 08','Теория · выпуск 08','Ожидают проверки','Выпуск 09','Новые олимпиады · 09','Новые олимпиады · 10','Все олимпиады','С подсказкой','С рисунком'],statusFilter)+select('batch',batchLabels,batch,'Подборка')+select('level',levels,level,'Сложность')+pick+'<button class="action" data-show-sheet>Подборка · '+sheet.length+'</button></div>';
  const finished=mode==='tasks'&&(statusFilter===2||statusFilter===9)&&!db.tasks.some(r=>statusFilter===2?r.state!=='full':r.kind==='Разбор до вычитки');
- const empty=mode==='tasks'&&statusFilter===27&&!db.tasks.some(t=>t.audit.math!=='checked')?'<p>Все разборы проверены.</p><a class="link" href="#tasks/checked">К проверенным задачам</a>':finished?'<p>'+(statusFilter===2?'У каждой карточки есть решение или разбор. Часть решений доступна на сканах.':'Все разборы из очереди прошли вычитку.')+'</p><a class="link" href="#tasks/solutions08">Открыть новые решения</a>':mode==='saved'&&!saved.size?'<p>Отмечайте задачи значком закладки. Они сохранятся в этом браузере.</p><a class="link" href="#tasks">Посмотреть задачи</a>':'<p>Задач по этим условиям пока нет.</p><button class="link" id="reset">Сбросить фильтры</button>';
- return '<section class="read">'+h+(t?links09(idx()):mode==='tasks'&&!statusFilter?'<div class="p9-switch"><a href="#tasks/olymp09">Новые олимпиады</a><a href="#tasks/09">Выпуск 09</a><a href="#tasks/checked">Проверенные решения</a></div>':'')+(mode==='saved'&&saved.size?'<p class="muted">Сохранено в этом браузере</p>':'')+opts+(rows.length?rows.slice(0,limit).map(r=>task(r,t)).join(''):'<div class="empty">'+empty+'</div>')+(rows.length>limit?'<div class="tagline"><button id="more" class="action primary">Показать ещё '+Math.min(rows.length-limit,15)+'</button><span class="small">Показано '+limit+' из '+rows.length+'</span></div>':'')+(editions.has(t)||rows.slice(0,limit).some(r=>r.reviewed)?toolbar():'')+'</section>';
+ const empty=mode==='tasks'&&statusFilter===27&&!db.tasks.some(t=>t.audit.math!=='checked')?'<p>Все разборы проверены.</p><a class="link" href="#tasks/checked">К проверенным задачам</a>':finished?'<p>'+(statusFilter===2?'У каждой карточки есть решение или разбор. Рисунки сохранены в карточках.':'Все разборы из очереди прошли вычитку.')+'</p><a class="link" href="#tasks/solutions08">Открыть новые решения</a>':mode==='saved'&&!saved.size?'<p>Отмечайте задачи значком закладки. Они сохранятся в этом браузере.</p><a class="link" href="#tasks">Посмотреть задачи</a>':'<p>Задач по этим условиям пока нет.</p><button class="link" id="reset">Сбросить фильтры</button>';
+ return '<section class="read">'+h+(t?links09(idx()):mode==='tasks'&&!statusFilter?'<div class="p9-switch"><a href="#tasks/olymp10">Новые олимпиады</a><a href="#tasks/transcribed">Со скана в текст</a><a href="#tasks/olymp09">Олимпиады · 09</a><a href="#tasks/checked">Проверенные решения</a></div>':'')+(mode==='saved'&&saved.size?'<p class="muted">Сохранено в этом браузере</p>':'')+opts+(rows.length?rows.slice(0,limit).map(r=>task(r,t)).join(''):'<div class="empty">'+empty+'</div>')+(rows.length>limit?'<div class="tagline"><button id="more" class="action primary">Показать ещё '+Math.min(rows.length-limit,15)+'</button><span class="small">Показано '+limit+' из '+rows.length+'</span></div>':'')+(editions.has(t)||rows.slice(0,limit).some(r=>r.reviewed)?toolbar():'')+'</section>';
 }
 function plan(){
  if(window.olympRoadmap&&window.omSheets)return courseView();
@@ -510,7 +510,7 @@ function draw(){
 }
 function reset(){level=source=0;limit=15;query.value='';draw()}
 function routeFilter(){
- return location.hash==='#tasks/new'?4:location.hash==='#tasks/figures'?5:location.hash==='#tasks/03'?6:location.hash==='#tasks/text'?7:location.hash==='#tasks/imo'?8:location.hash==='#tasks/proof'?9:location.hash==='#tasks/04'?10:location.hash==='#tasks/scans'?11:location.hash==='#tasks/05'?12:location.hash==='#tasks/06'?17:location.hash==='#tasks/07'?21:location.hash==='#tasks/08'?22:location.hash==='#tasks/solutions08'?23:location.hash==='#tasks/checked'?24:location.hash==='#tasks/missing'?2:location.hash==='#tasks/figures08'?25:location.hash==='#tasks/theory08'?26:location.hash==='#tasks/unmarked'?27:location.hash==='#tasks/09'?28:location.hash==='#tasks/olymp09'?29:/^#tasks\/year(?:[5-9]|10|11)$/.test(location.hash)?yearStatus07(Number(location.hash.slice(11))):0;
+ return location.hash==='#tasks/competitions'?31:location.hash==='#tasks/hints'?32:location.hash==='#tasks/drawings'?33:location.hash==='#tasks/new'?4:location.hash==='#tasks/figures'?5:location.hash==='#tasks/03'?6:location.hash==='#tasks/text'?7:location.hash==='#tasks/imo'?8:location.hash==='#tasks/proof'?9:location.hash==='#tasks/04'?10:location.hash==='#tasks/scans'||location.hash==='#tasks/transcribed'?11:location.hash==='#tasks/olymp10'||location.hash==='#tasks/10'?30:location.hash==='#tasks/05'?12:location.hash==='#tasks/06'?17:location.hash==='#tasks/07'?21:location.hash==='#tasks/08'?22:location.hash==='#tasks/solutions08'?23:location.hash==='#tasks/checked'?24:location.hash==='#tasks/missing'?2:location.hash==='#tasks/figures08'?25:location.hash==='#tasks/theory08'?26:location.hash==='#tasks/unmarked'?27:location.hash==='#tasks/09'?28:location.hash==='#tasks/olymp09'?29:/^#tasks\/year(?:[5-9]|10|11)$/.test(location.hash)?yearStatus07(Number(location.hash.slice(11))):0;
 }
 function navigate(){if(basket.open)basket.close();if(sampleBox.open)sampleBox.close();if(zoom.open)zoom.close();rememberCourse();batch=0;statusFilter=routeFilter();if(restoreList04())return;reset();scrollTo(0,0);toModule()}
 addEventListener('hashchange',navigate);
@@ -524,7 +524,7 @@ document.addEventListener('change',e=>{
  if(id==='section'){location.hash='topics'+(v?'/'+(v-1):'');return}
  if(id==='statusFilter'){
  statusFilter=v;
- if(page()==='tasks')history.replaceState(null,'',v===4?'#tasks/new':v===5?'#tasks/figures':v===6?'#tasks/03':v===7?'#tasks/text':v===8?'#tasks/imo':v===9?'#tasks/proof':v===10?'#tasks/04':v===11?'#tasks/scans':v===12?'#tasks/05':v===17?'#tasks/06':v===21?'#tasks/07':v===22?'#tasks/08':v===23?'#tasks/solutions08':v===24?'#tasks/checked':v===25?'#tasks/figures08':v===26?'#tasks/theory08':v===27?'#tasks/unmarked':v===28?'#tasks/09':v===29?'#tasks/olymp09':v===2?'#tasks/missing':v>=18&&v<=20?'#tasks/year'+(v-9):v>=13&&v<=16?'#tasks/year'+(v-8):'#tasks');
+ if(page()==='tasks')history.replaceState(null,'',v===4?'#tasks/new':v===5?'#tasks/figures':v===6?'#tasks/03':v===7?'#tasks/text':v===8?'#tasks/imo':v===9?'#tasks/proof':v===10?'#tasks/04':v===11?'#tasks/transcribed':v===30?'#tasks/olymp10':v===31?'#tasks/competitions':v===32?'#tasks/hints':v===33?'#tasks/drawings':v===12?'#tasks/05':v===17?'#tasks/06':v===21?'#tasks/07':v===22?'#tasks/08':v===23?'#tasks/solutions08':v===24?'#tasks/checked':v===25?'#tasks/figures08':v===26?'#tasks/theory08':v===27?'#tasks/unmarked':v===28?'#tasks/09':v===29?'#tasks/olymp09':v===2?'#tasks/missing':v>=18&&v<=20?'#tasks/year'+(v-9):v>=13&&v<=16?'#tasks/year'+(v-8):'#tasks');
 }else if(id==='batch')batch=v;else if(id==='source')source=v;else if(id==='level')level=v;else if(id==='freq')freq=v+1;else if(id==='route')advanced=!!v;else return;
  if(id==='freq'||id==='route')setCourse();limit=15;draw();$('#'+id)?.focus({preventScroll:true})
 });
@@ -550,7 +550,7 @@ document.addEventListener('click',async e=>{
  }
 });
 rememberCourse();statusFilter=routeFilter();
-$('#info').innerHTML=['5–11 классы',ntext(Object.keys(release9.book).length,'листок','листка','листков'),ntext(topics.length,'тема','темы','тем'),count(db.tasks.length),db.tasks.filter(x=>x.state==='full').length+' с решением'].join('<i></i>');
+$('#info').innerHTML=['5–11 классы',ntext(Object.keys(release9.book).length,'листок','листка','листков'),ntext(topics.length,'тема','темы','тем'),count(db.tasks.length)+' с решениями'].join('<i></i>');
 draw();
 
 toModule();

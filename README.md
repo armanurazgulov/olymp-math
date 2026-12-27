@@ -1,8 +1,16 @@
 # ОлимпМат
 
-[Программа 5–11 классов](https://armanurazgulov.github.io/olymp-math/#program/5) · [Разнобои](https://armanurazgulov.github.io/olymp-math/#program/9/mix) · [Каталог тем](https://armanurazgulov.github.io/olymp-math/#topics) · [Банк задач](https://armanurazgulov.github.io/olymp-math/#tasks) · [Новые олимпиады](https://armanurazgulov.github.io/olymp-math/#tasks/olymp09)
+[Программа 5–11 классов](https://armanurazgulov.github.io/olymp-math/#program/5) · [Разнобои](https://armanurazgulov.github.io/olymp-math/#program/9/mix) · [Каталог тем](https://armanurazgulov.github.io/olymp-math/#topics) · [Банк задач](https://armanurazgulov.github.io/olymp-math/#tasks) · [Новые олимпиады](https://armanurazgulov.github.io/olymp-math/#tasks/olymp10)
 
-Справочник преподавателя по олимпиадной математике. В программе 219 тем, 477 тематических листков и 56 разнобоев. В банке 14 006 карточек с решениями. [Что изменилось и как проверяли материалы](REVIEW-09.md).
+Справочник преподавателя по олимпиадной математике. В программе 219 тем, 477 тематических листков и 56 разнобоев. В банке 14 106 карточек с текстовыми решениями. [Что изменилось и как проверяли материалы](REVIEW-10.md).
+
+## Выпуск 10
+
+- [Новый каталог](https://armanurazgulov.github.io/olymp-math/#topics) с поиском и навигацией по разделам. Сайт запоминает выбор светлой или тёмной темы.
+- [3 102 разбора со сканов](https://armanurazgulov.github.io/olymp-math/#tasks/transcribed) теперь можно копировать и включать в LaTeX. В карточках остались оригиналы. Для [задач со схемами](https://armanurazgulov.github.io/olymp-math/#card/M-0496) подготовлены отдельные векторные иллюстрации.
+- [100 задач олимпиад](https://armanurazgulov.github.io/olymp-math/#tasks/olymp10) с подсказками и решениями. [Задача с двумя способами решения](https://armanurazgulov.github.io/olymp-math/#card/A-03994).
+- На [тематическом листке](https://armanurazgulov.github.io/olymp-math/#work/7-202) перед первой задачей стоит короткая идея. Пояснения можно выключить. Для домашней работы и ученических разнобоев они скрыты.
+- В [версии преподавателя](https://armanurazgulov.github.io/olymp-math/#work/7-202/teacher/3/all) откройте «Итоги занятия», выберите номер ученика и отметьте, как он справился с задачами. Повторное нажатие снимает отметку. В списке на повторение собраны задачи этого ученика из разных листков и предложены упражнения по той же теме. Результаты видны только в этом профиле браузера. Любой, кто пользуется этим же браузером, может их открыть. Синхронизации между устройствами нет.
 
 ## Как выбрать занятие
 
@@ -81,6 +89,7 @@
 
 Скачайте архив репозитория через Code → Download ZIP, распакуйте целиком и откройте index.html в браузере. Для просмотра не требуется отдельная сборка. Сохраняйте папки data и media рядом с index.html. Избранное, параметры занятий и подборка хранятся в текущем браузере.
 
+- design10.css и design10.js отвечают за экранное оформление. edition10.js и edition10.css добавляют пояснения, записи о занятиях и схемы. Новые задачи, тексты и формулы находятся в data/program10.js, data/rev10-*.js и data/math10-*.js.
 - index.html загружает файлы с версиями. app.js управляет данными, поиском, фильтрами и подборкой. theme.js и theme.css отвечают за внешний вид.
 - edition04.js и edition04.css добавляют недельные режимы и автономный экспорт. Данные выпуска 04 лежат в data/pilot04.js. Файлы edition05.js и edition05.css отвечают за календарь и работу с листками на весь год. В data/grade05.js находится программа по неделям, в data/edition05-*.js и data/math05-*.js лежат дополнения к банку и формулы. [Карточки выпуска 05](https://armanurazgulov.github.io/olymp-math/#tasks/05) доступны по фильтру. Наличие решения учитывается отдельно от вычитки.
 - course.js и course.css формируют программу, листки и туры. В data/roadmap.js лежат ориентиры, темы, расписание и методические рекомендации. В data/sheets.js и data/practice.js хранятся ссылки на задания по постоянным номерам.

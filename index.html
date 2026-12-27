@@ -31,7 +31,7 @@ nav a.active:after{content:'';position:absolute;inset:auto 0 -1px;height:3px;bac
 #hero{background:linear-gradient(103deg,#f3f7ff,#eaf1ff);border-bottom:1px solid #dee7fa;overflow:hidden}
 .intro{position:relative;padding:42px 0 43px}
 .introText{position:relative;z-index:1;width:70%}
-.diagram{position:absolute;height:100%;width:36%;right:-1%;top:0;overflow:visible}
+.diagram:not(.p10-vector){position:absolute;height:100%;width:36%;right:-1%;top:0;overflow:visible}
 h1,h2,h3,p{margin:0}
 h1,h2{font-family:var(--serif);font-weight:600;line-height:1.13}
 h1{font-size:clamp(39px,4.1vw,56px);letter-spacing:-.036em}
@@ -118,7 +118,7 @@ math{max-width:100%;overflow:auto}
 .layout{grid-template-columns:232px 1fr;gap:27px}
 .top{gap:4%}nav{gap:22px}.line{gap:9px;font-size:15px;padding:11px 9px}
 .dots{margin:0 5px}
-.diagram{right:-2%}.introText{width:68%}
+.diagram:not(.p10-vector){right:-2%}.introText{width:68%}
 }
 @media(max-width:790px){
 .top{height:auto;flex-wrap:wrap;gap:0;padding-top:12px}
@@ -126,7 +126,7 @@ math{max-width:100%;overflow:auto}
 .saved{font-size:15px;gap:5px}
 nav{width:100%;order:3;justify-content:space-between;height:52px;gap:8px}
 nav a{font-size:15px}
-.diagram{display:none}
+.diagram:not(.p10-vector){display:none}
 .intro{padding:27px 0}
 .introText,.search{width:100%}
 h1{font-size:clamp(32px,6.6vw,42px);line-height:1.08;max-width:100%}
@@ -207,6 +207,8 @@ dialog img{display:block;min-width:760px;margin-top:36px;width:100%;max-width:11
 <link rel="stylesheet" href="./edition05.css?v=263c5719a3f8">
 <link rel="stylesheet" href="./edition04.css?v=399821e72ac0">
 <link rel="stylesheet" href="./program09.css?v=d87e3e0e7f13">
+<link rel="stylesheet" href="./design10.css?v=71b442139093">
+<link rel="stylesheet" href="./edition10.css?v=aec03c63896a">
 </head>
 <body>
 <header><div class="wrap top">
@@ -359,7 +361,29 @@ dialog img{display:block;min-width:760px;margin-top:36px;width:100%;max-width:11
 <script defer src="./data/math09-4.js?v=2ca9b4211289"></script>
 <script defer src="./data/math09-5.js?v=f1a83504144d"></script>
 <script defer src="./data/math09-6.js?v=a8aff55a7d58"></script>
-<script defer src="./program09.js?v=a7f4afe6ce4f"></script>
-<script defer src="./app.js?v=5ad04ce051fa"></script>
+<script defer src="./data/program10.js?v=0da93835b702"></script>
+<script defer src="./data/rev10-0.js?v=520dcadc798e"></script>
+<script defer src="./data/rev10-1.js?v=4d469be8a31c"></script>
+<script defer src="./data/rev10-2.js?v=2cd53f387748"></script>
+<script defer src="./data/rev10-3.js?v=a68da6deb48d"></script>
+<script defer src="./data/rev10-4.js?v=19731004f83b"></script>
+<script defer src="./data/rev10-5.js?v=26e4c79afddc"></script>
+<script defer src="./data/rev10-6.js?v=a6ccbf76a681"></script>
+<script defer src="./data/rev10-7.js?v=16265239b254"></script>
+<script defer src="./data/rev10-8.js?v=1394e6dda8b8"></script>
+<script defer src="./data/math10-0.js?v=3b4abba85a7a"></script>
+<script defer src="./data/math10-1.js?v=9e97999bf83f"></script>
+<script defer src="./data/math10-2.js?v=ce22d82bc967"></script>
+<script defer src="./data/math10-3.js?v=84b68eda7eb2"></script>
+<script defer src="./data/math10-4.js?v=62d98677af89"></script>
+<script defer src="./data/math10-5.js?v=6ff57d773701"></script>
+<script defer src="./data/math10-6.js?v=6f65d2ef6475"></script>
+<script defer src="./data/math10-7.js?v=5504692aab61"></script>
+<script defer src="./data/math10-8.js?v=159babca0683"></script>
+<script defer src="./data/math10-9.js?v=279558726249"></script>
+<script defer src="./program09.js?v=663a2f9d3b44"></script>
+<script defer src="./edition10.js?v=e924d1680193"></script>
+<script defer src="./app.js?v=849416c52956"></script>
 <script defer src="./theme.js?v=ccaf7b14d195"></script>
+<script defer src="./design10.js?v=0a4a64225868"></script>
 </body></html>

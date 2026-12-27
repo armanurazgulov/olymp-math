@@ -96,17 +96,17 @@ function program09(){
  }).join('')+'</section>').join('');
  return '<section class="read p9"><div class="p9-grades" aria-label="Выберите класс"><span>Класс</span>'+gs+'</div>'+tabs09(g,mix?'mix':'topics')+'<h2>'+(mix?'Разнобои':'Программа')+' · '+g+' класс</h2><p class="p9-note">'+(mix?'В каждом листке перемешаны разные методы. На ученической версии подсказки и названия тем скрыты.':focus09[g])+'</p><div class="p9-stats"><span>'+groups.length+' разделов</span><span>'+ntext(n,'тематический листок','тематических листка','тематических листков')+'</span><a href="'+path09(g)+'/mix">8 разнобоев →</a></div>'+
  '<details class="p9-plan"><summary>Ближайшие занятия и темп</summary><div id="p9-next">'+coming09(g,mix)+'</div><p>Один листок посвящён одной теме. На одной встрече в неделю разберите три задачи вместе, семь оставьте для самостоятельной работы. При двух или трёх встречах можно брать по новой теме на каждую и делить листки на пять классных и пять домашних задач.</p><p>Для старта выберите первые задачи, для углубления перейдите к последним. Возвращайтесь к теме в следующем классе с новым набором. После двух разделов проведите разнобой, затем вернитесь к темам с пробелами.</p><p>Галочкой отмечайте пройденные листки. Отметки сохраняются только в этом браузере.</p></details>'+
- '<div class="p9-tools">'+(mix?'':'<select id="p9-jump" aria-label="Перейти к разделу"><option value="">К разделу…</option>'+groups.map(([t],i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('')+'</select>')+'<input id="p9-find" type="search" placeholder="Поиск по разделам и темам" aria-label="Найти листок"><span id="p9-done">Пройдено '+done.size+' из '+(n+8)+'</span></div><p id="p9-none" hidden>В этом классе совпадений нет. <a class="link" href="#topics">Все темы</a></p>'+rows+'<p class="p9-tail"><a class="link" href="#tasks/olymp09">Новые олимпиадные задачи →</a></p></section>';
+ '<div class="p9-tools">'+(mix?'':'<select id="p9-jump" aria-label="Перейти к разделу"><option value="">К разделу…</option>'+groups.map(([t],i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('')+'</select>')+'<input id="p9-find" type="search" placeholder="Поиск по разделам и темам" aria-label="Найти листок"><span id="p9-done">Пройдено '+done.size+' из '+(n+8)+'</span></div><p id="p9-none" hidden>В этом классе совпадений нет. <a class="link" href="#topics">Все темы</a></p>'+rows+'<p class="p9-tail"><a class="link" href="#tasks/olymp10">Новые олимпиадные задачи →</a></p></section>';
 }
 function workState09(){
  const [,k,role,n,only]=location.hash.split('/');
  if(!Object.hasOwn(release9.book,k))return null;
  const [g,i]=k.split('-'),mix=i.startsWith('m'),split=['3','4','5'].includes(n)?+n:3;
- return {g:+g,i,k,mix,split,key:role==='teacher',part:['home','class'].includes(only)?only:'all',items:release9.book[k]};
+ return {g:+g,i,k,mix,split,plain:location.hash.split('/')[5]==='plain',key:role==='teacher',part:['home','class'].includes(only)?only:'all',items:release9.book[k]};
 }
 function link09(st,override={}){
  const x={...st,...override};
- return '#work/'+x.k+'/'+(x.key?'teacher':'student')+'/'+x.split+'/'+x.part
+ return '#work/'+x.k+'/'+(x.key?'teacher':'student')+'/'+x.split+'/'+x.part+(x.plain?'/plain':'')
 }
 function work09(){
  const st=workState09();if(!st)return program09();
@@ -127,14 +127,14 @@ function work09(){
    const r=indexTasks.get(x);
    const desc=r.context?'<p>'+fmt(r.context)+'</p>':'';
    const scan=needsScan(r),answer=r.answer?'<p><b>Ответ. </b>'+fmt(r.answer)+'</p>':'';
-   const proof=key?'<div class="p9-sol"><div class="p9-meta"><a class="link" href="'+url(r.main)+'">'+esc(r.main)+'</a>'+dots([r])+'<a class="link" href="#card/'+x+'">'+esc(x)+' ↗</a></div>'+r.refs.map(([a,b])=>'<small>'+esc(a)+' · '+esc(b)+'</small>').join('')+(r.personalHint?'<p><b>Подсказка. </b>'+fmt(r.personalHint)+'</p>':'')+'<p><b>Решение. </b>'+(scan?'':' '+fmt(r.textSolution||r.sol))+'</p>'+(scan?'<img class="scan pending" alt="Разбор '+x+'" data-pic="'+esc(r.solution)+'">':'')+(r.figure?solutionPreview(r):'')+answer+'</div>':'';
-   return '<article class="p9-problem" data-id="'+x+'"><span class="p9-no">'+(j+1)+'.</span><div>'+desc+'<p>'+fmt(r.q)+'</p>'+proof+'</div></article>'
+   const proof=key?'<div class="p9-sol"><div class="p9-meta"><a class="link" href="'+url(r.main)+'">'+esc(r.main)+'</a>'+dots([r])+'<a class="link" href="#card/'+x+'">'+esc(x)+' ↗</a></div>'+r.refs.map(([a,b])=>'<small>'+esc(a)+' · '+esc(b)+'</small>').join('')+(r.personalHint?'<p><b>Подсказка. </b>'+fmt(r.personalHint)+'</p>':'')+'<p><b>Решение. </b>'+(scan?'':' '+fmt(r.textSolution||r.sol))+'</p>'+(scan?'<img class="scan pending" alt="Разбор '+x+'" data-pic="'+esc(r.solution)+'">':'')+(r.figure?solutionPreview(r):'')+original10(r,true)+answer+'</div>':'';
+   return '<article class="p9-problem" data-id="'+x+'">'+entry10(st,home,j,r)+'<span class="p9-no">'+(j+1)+'.</span><div>'+desc+'<p>'+fmt(r.q)+'</p>'+help10(st,home,j,r)+proof+'</div></article>'
   }).join('')+'</section>';
  }
  return '<section class="read p9 p9-work"><div class="p9-tools no9"><a class="link" href="'+back+'">← '+(mix?'Разнобои':'Программа')+' · '+g+' класс</a><span>Листок '+(idx+1)+' из '+all.length+'</span></div><h2>'+esc(title)+'</h2><p class="p9-sub">'+g+' класс'+(key?' · Решения для преподавателя':'')+'</p>'+
  '<div class="p9-panel no9"><div class="p9-group">'+option('key',false,'Ученик')+option('key',true,'Преподаватель')+'</div><div class="p9-group">'+option('part','all','Весь листок')+option('part','class','Класс')+option('part','home','Дом')+'</div><div class="p9-group" aria-label="Класс и дом">'+[3,4,5].map(x=>option('split',x,x+' + '+(10-x))).join('')+'</div></div>'+
- '<div class="p9-controls no9"><button class="action primary" data-act09="print">Печать / PDF</button><button class="action" data-act09="tex">Скачать LaTeX</button><button class="action" data-act09="copy">Ссылка на листок</button></div>'+
- (mix?(key?'<p class="p9-note no9">'+esc(lesson)+'</p>':''):theory)+block(false)+block(true)+'<div class="p9-nav no9">'+step(idx-1,true)+step(idx+1,false)+'</div></section>';
+ '<div class="p9-controls no9"><button class="action primary" data-act09="print">Печать / PDF</button><button class="action" data-act09="tex">Скачать LaTeX</button><button class="action" data-act09="copy">Ссылка на листок</button>'+mode10(st)+'</div>'+
+ (st.plain||part==='home'?'':mix?(key?'<p class="p9-note no9">'+esc(lesson)+'</p>':''):theory)+outcomePanel10(st)+block(false)+block(true)+'<div class="p9-nav no9">'+step(idx-1,true)+step(idx+1,false)+'</div></section>';
 }
 function tex09(st){
  const {items,k,key,part,split,g}=st;
@@ -142,7 +142,7 @@ function tex09(st){
  for(const home of [false,true]){
   if(part===(home?'class':'home'))continue;
   const ids=home?items.slice(split):items.slice(0,split);
-  body+='\\subsection*{'+(home?'Домашняя':'Классная')+' работа}\n'+output(false,false,ids)+'\n';
+  body+='\\subsection*{'+(home?'Домашняя':'Классная')+' работа}\n'+output(false,false,ids,home||st.mix||st.plain?'':release10.ideas[k])+'\n';
   if(key)body+='\\subsection*{Решения}\n'+output(true,false,ids)+'\n';
  }
  return latexDocument04(body,false);
@@ -198,5 +198,5 @@ document.addEventListener('click',async e=>{
 
 function home09(cur){
  if(cur>=0)return '';
- return '<div class="p9-launch"><div><a class="link" href="#plan">Программа по классам →</a><a href="#tasks/olymp09" class="link">Новые задачи олимпиад →</a></div><div class="p9-grades" aria-label="Программа по классам">'+range09.map(g=>'<a href="'+path09(g)+'">'+g+'<span> класс</span></a>').join('')+'</div></div>';
+ return '<div class="p9-launch"><div><a class="link" href="#plan">Программа по классам →</a><a href="#tasks/olymp10" class="link">Новые задачи олимпиад →</a></div><div class="p9-grades" aria-label="Программа по классам">'+range09.map(g=>'<a href="'+path09(g)+'">'+g+'<span> класс</span></a>').join('')+'</div></div>';
 }
