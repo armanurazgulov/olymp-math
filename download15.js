@@ -42,7 +42,7 @@ function file(pages,photos,used){
  pages.forEach((p,j)=>{
   const id=nextId+j*2;
   obj(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+paper+' '+height+'] /Resources '+res+' /Contents '+(id+1)+' 0 R >>');
-  obj(id+1,'',enc.encode('q 1 0 0 -1 0 '+height+' cm\n'+p.join('\n')+'\nQ'))
+  obj(id+1,'',enc.encode('q 1 0 0 -1 0 '+height+' cm\n'+p.map(pdfCommand).join('\n')+'\nQ'))
  });
  photos.forEach(({w,h,jpeg},i)=>obj(first+i,`/Type /XObject /Subtype /Image /Width ${w} /Height ${h} /BitsPerComponent 8 /ColorSpace /DeviceRGB /Filter /DCTDecode`,jpeg));
  const start=length;
@@ -231,12 +231,14 @@ const out=[];
  return out
 
 }
+// A page is a single list of positioned text runs, strokes and images.
+// Both the PDF encoder and native print consume these exact coordinates.
 function drawBox(page,used,b,x,y,scale=1){
  if(b.child)return drawBox(page,used,b.child,x,y,scale*b.scale);
- if(b.photo!=null)page.push(`q ${num(b.w*scale)} 0 0 -${num(b.a*scale)} ${pct(x,y)} cm /Im${b.photo} Do Q`);
+ if(b.photo!=null)page.push({photo:b.photo,w:b.w*scale,h:b.a*scale,x,y});
  if(b.path){
   const [u,v,l,r,w]=b.path;
-  page.push(`q ${num(w*scale)} w ${pct(x+scale*u,y+scale*v)} m ${pct(x+scale*l,y+scale*r)} l S Q`)
+  page.push({line:true,w:w*scale,x:x+scale*u,y:y+scale*v,x2:x+scale*l,y2:y+scale*r})
  }
  if(b.s){
   const f=b.font;let codes='';
@@ -244,9 +246,14 @@ function drawBox(page,used,b,x,y,scale=1){
    const id=glyph(c,f);codes+=hex(id);
    if(!used[f].has(id))used[f].set(id,fonts[f].gid[c.codePointAt(0)]?c.codePointAt(0):63)
   }
-  page.push(`BT /F${f} ${num(b.z*scale)} Tf 1 0 0 -${num(b.stretch||1)} ${pct(x,y+(b.shift||0)*scale)} Tm <${codes}> Tj ET`)
+  page.push({f,codes,s:b.s,z:b.z*scale,stretch:b.stretch||1,x,y:y+(b.shift||0)*scale})
  }
  for(const [u,v,item]of b.parts)drawBox(page,used,item,x+u*scale,y+v*scale,scale)
+}
+function pdfCommand(b){
+ if(b.photo!=null)return `q ${num(b.w)} 0 0 -${num(b.h)} ${pct(b.x,b.y)} cm /Im${b.photo} Do Q`;
+ if(b.line)return `q ${num(b.w)} w ${pct(b.x,b.y)} m ${pct(b.x2,b.y2)} l S Q`;
+ return `BT /F${b.f} ${num(b.z)} Tf 1 0 0 -${num(b.stretch)} ${pct(b.x,b.y)} Tm <${b.codes}> Tj ET`
 }
 function sheetInfo(root){
  const title=root.querySelector('h2').textContent.trim();
@@ -304,8 +311,8 @@ async function imageFor(src,photos){
  const canvas=document.createElement('canvas');canvas.width=Math.round(w*k);canvas.height=Math.round(h*k);
  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
  ctx.drawImage(img,0,0,canvas.width,canvas.height);
- const jpeg=bytes(canvas.toDataURL('image/jpeg',.95).split(',')[1]);
- const id=photos.push({jpeg,w:canvas.width,h:canvas.height})-1;
+ const uri=canvas.toDataURL('image/jpeg',.95),jpeg=bytes(uri.split(',')[1]);
+ const id=photos.push({jpeg,uri,w:canvas.width,h:canvas.height})-1;
  canvas.width=canvas.height=0;
  return {v:{...box(w,h),photo:id},h:h+8,x:(paper-w)/2}
 }
@@ -334,7 +341,7 @@ function paginate(items,firstTop,restTop){
  }
  return pages
 }
-function compose(root){
+function compose(root,output=file){
  const meta=sheetInfo(root),pages=[],used=fonts.map(()=>new Map()),photos=[],images=[];
  const blocks=Array.from(root.querySelectorAll('.p9-block,.problem-group'));
  const sections=[];
@@ -423,13 +430,98 @@ function compose(root){
     draw(footer,(paper-footer.w)/2,height-25)
    })
   }
-  return file(pages,photos,used)
+  return output(pages,photos,used)
  }
  if(!images.length)return render();
  return (async()=>{
   for(const line of images)Object.assign(line,await imageFor(line.source,photos));
   return render()
  })()
+}
+// Print native vector pages, including on phones without a PDF viewer.
+// Load only the faces used by this sheet, directly from the PDF font data.
+const printFonts=new Map();
+function loadFace(i){
+ if(!printFonts.has(i)){
+  const load=async()=>{
+   const stream=new Blob([bytes(fonts[i].font)]).stream().pipeThrough(new DecompressionStream('deflate'));
+   const face=new FontFace('OlympMatPrint'+i,await new Response(stream).arrayBuffer());
+   document.fonts.add(await face.load())
+  };
+  printFonts.set(i,load().catch(e=>{printFonts.delete(i);throw e}))
+ }
+ return printFonts.get(i)
+}
+function svgNode(name,attrs){
+ const node=document.createElementNS('http://www.w3.org/2000/svg',name);
+ for(const [k,v] of Object.entries(attrs))node.setAttribute(k,typeof v==='number'?num(v):v);
+ return node
+}
+const printStyle=`
+ #om-print{display:none}
+ @media print {
+  @page{size:A4 portrait;margin:0}
+  html,body{padding:0!important;margin:0!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important}
+  html body > :not(#om-print),html body > #main.wrap{display:none!important}
+  #om-print{display:block;line-height:0;color:#000;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #om-print svg{display:block;width:100%;height:296.8mm;margin:0;stroke:none;fill:#000;break-inside:avoid;page-break-inside:avoid}
+  #om-print svg+svg{page-break-before:always;break-before:page}
+  #om-print text{white-space:pre;font-kerning:none;font-variant-ligatures:none;text-rendering:geometricPrecision}
+ }
+`;
+let printJob;
+function clearPrint(){
+ printJob?.remove();printJob=null
+}
+window.addEventListener('hashchange',clearPrint);
+window.addEventListener('afterprint',clearPrint);
+async function printSheet(button,root){
+ if(button.disabled)return;
+ clearPrint();
+ const hash=location.hash;
+ const job=printJob=document.createElement('div');
+ job.id='om-print';job.setAttribute('aria-hidden','true');
+ const current=()=>printJob===job&&root.isConnected&&location.hash===hash;
+ button.disabled=true;button.setAttribute('aria-busy','true');
+ try{
+  const {pages,photos,used}=await compose(root,(pages,photos,used)=>({pages,photos,used}));
+  if(!current())return;
+  await Promise.all(used.map((glyphs,i)=>glyphs.size?loadFace(i):null));
+  if(!current())return;
+  const style=document.createElement('style');style.textContent=printStyle;job.append(style);
+  const ready=[];
+  for(const page of pages){
+   const svg=svgNode('svg',{viewBox:`0 0 ${paper} ${height}`});
+   for(const b of page){
+    if(b.photo!=null){
+     const img=svgNode('image',{x:b.x,y:b.y-b.h,width:b.w,height:b.h,preserveAspectRatio:'none'});
+     ready.push(new Promise((resolve,reject)=>{
+      img.onload=resolve;img.onerror=reject;
+      img.setAttribute('href',photos[b.photo].uri)
+     }));
+     svg.append(img)
+    }else if(b.line){
+     svg.append(svgNode('line',{x1:b.x,y1:b.y,x2:b.x2,y2:b.y2,stroke:'#000','stroke-width':b.w}))
+    }else{
+     const text=svgNode('text',{'font-family':'OlympMatPrint'+b.f,'font-size':b.z,
+      transform:`translate(${pct(b.x,b.y)}) scale(1 ${num(b.stretch)})`});
+     text.textContent=b.s;svg.append(text)
+    }
+   }
+   job.append(svg)
+  }
+  document.body.append(job);
+  await Promise.all(ready);
+  if(current())window.print()
+ }catch(e){
+  if(current()){
+   clearPrint();console.error(e);
+   notice('Не удалось подготовить печать. Скачайте PDF и распечатайте его.')
+  }
+ }finally{
+  button.disabled=false;button.removeAttribute('aria-busy');
+  if(printJob===job&&!current())clearPrint()
+ }
 }
 let activeURL;
 function release(){
@@ -438,9 +530,11 @@ function release(){
 }
 addEventListener('hashchange',release);
 document.addEventListener('click',async event=>{
- const button=event.target.closest('[data-pdf14]');
+ const button=event.target.closest('[data-pdf14],[data-act09="print"],[data-print]');
  if(!button||button.disabled)return;
  const root=button.closest('.p9-work,.sheet-page'),hash=location.hash;
+ if(!root)return;
+ if(!button.hasAttribute('data-pdf14'))return printSheet(button,root);
  const panel=button.parentElement;
  let tools=panel.nextElementSibling;
  if(!tools?.matches('.pdf14-actions')){
@@ -470,7 +564,7 @@ document.addEventListener('click',async event=>{
    }
   }
  }catch(e){
-  if(root.isConnected){console.error(e);tools.textContent='Не удалось собрать PDF. Обновите листок и попробуйте ещё раз. Доступна также кнопка «Печать».'}
+  if(root.isConnected){console.error(e);tools.textContent='Не удалось собрать PDF. Обновите листок и попробуйте ещё раз.'}
  }finally{button.disabled=false}
 });
 })();

@@ -202,21 +202,14 @@ document.addEventListener('change',e=>{
  $('#p9-done').textContent='Пройдено '+done.size+' из '+(release9.grades[g].flatMap(a=>a[1]).length+8);
 });
 document.addEventListener('click',async e=>{
- const act=e.target.closest('button')?.dataset.act09;if(!act)return;
+ const act=e.target.closest('button')?.dataset.act09;if(!act||act==='print')return;
  const st=workState09();if(!st)return;
  if(act==='copy'){await clip(location.href);return}
  if(act==='tex'){
   const file=URL.createObjectURL(new Blob([tex09(st)],{type:'application/x-tex;charset=utf-8'}));
   const a=document.createElement('a');a.href=file;a.download='olymp-'+st.k+'-'+st.part+(st.key?'-key':'')+'.tex';a.click();setTimeout(()=>URL.revokeObjectURL(file),2000);
  }
- if(act==='print'){
-  const where=location.hash;
-  const imgs=[...main.querySelectorAll('.p9-sol img[data-pic]')];
-  try{
-   for(const img of imgs){if(!img.src)img.src=await loadPicture(img.dataset.pic);await img.decode();img.classList.remove('pending')}
-   if(location.hash===where)window.print();
-  }catch{notice('Не удалось загрузить скан решения. Проверьте соединение и повторите печать.')}
- }
+
 });
 
 function home09(cur){

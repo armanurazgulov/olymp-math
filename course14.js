@@ -3,23 +3,6 @@ function texProse(s){
  const symbols={'△':'triangle','∠':'angle','∼':'sim','≥':'ge','≤':'le','≠':'ne','→':'to','±':'pm','×':'times','∞':'infty','⊥':'perp','∥':'parallel','∈':'in','√':'surd'};
  return String(s||'').split('$').map((part,i)=>i%2?part.replace(/\\(tg|ctg|arctg)\b/g,'\\operatorname{$1}').replace(/\\divby\b/g,'\\mathrel{\\vdots}').replace(/\\([NZR])\b/g,'\\mathbb{$1}'):part.replace(/(?<!\\)([%_&#])/g,'\\$1').replace(/[△∠∼≥≤≠→±×∞⊥∥∈√]/gu,c=>'$\\'+symbols[c]+'$').replaceAll('ᶜ','$^{c}$').replaceAll('"','\\textquotedbl{}')).join('$')
 }
-async function printLesson(b){
- const owner=b.closest('.sheet-page'),old=b.textContent;
- if(!owner)return;
- b.disabled=true;b.textContent='Готовим рисунки…';
- try{
-  await Promise.all([...owner.querySelectorAll('img')].map(async img=>{
-   if(img.dataset.pic){
-    look.unobserve(img);
-    if(!img.src)img.src=await loadPicture(img.dataset.pic);
-   }
-   await img.decode();img.classList.remove('pending','retry');
-  }));
-  await document.fonts.ready;
-  if(owner.isConnected)window.print();
- }catch{notice('Не все рисунки загрузились. Повторите печать.')}
- finally{b.textContent=old;b.disabled=false}
-}
 // A single route keeps class, path and lesson frequency when a topic is opened.
 function rememberCourse(){
  const h=location.hash.split('/');
@@ -119,7 +102,7 @@ document.addEventListener('click',e=>{
  const d=b.dataset;
  if(d.jump){setCourse();history.replaceState(null,'',courseHash()+'/'+d.jump);draw();moduleJump(d.jump)}
  if(d.nextYear!==undefined){grade=Math.min(11,grade+1);setCourse(true);draw();scrollTo(0,0)}
- if(d.print!==undefined)printLesson(b); if(d.handout!==undefined)downloadHandout04(b);
+ if(d.handout!==undefined)downloadHandout04(b);
  if(d.whole!==undefined){
   const incoming=sheetIds().filter(id=>edited.has(id)&&!sheet.includes(id));
   sheet.push(...incoming);sheetSync();notice('Добавлено в подборку · '+incoming.length)
