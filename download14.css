@@ -1,0 +1,9 @@
+.pdf14-actions{font-size:14px;text-align:left;color:#385267;margin:6px 0 15px;line-height:1.65}
+.pdf14-actions .link{font:inherit;color:#165f9f;text-decoration:underline;text-underline-offset:3px}
+.p9-controls [data-pdf14],.sheet-actions [data-pdf14]{white-space:nowrap;min-height:40px}
+.p9-controls [data-pdf14]:disabled{cursor:progress;opacity:.65}
+.l12-spares a{display:block;margin-block:6px}
+@media(max-width:650px){.p9-work .p9-controls{display:flex;flex-wrap:wrap;gap:7px}.p9-work .p9-controls .action{min-height:42px;flex:1 0 auto;padding-inline:10px}}
+@media print{.pdf14-actions,[data-pdf14]{display:none!important}}
+
+.p9-unit .review14>span{align-self:center;justify-self:center;color:var(--accent,#365ade);font-size:1.1rem}
