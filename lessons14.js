@@ -59,7 +59,8 @@ function parse(){
  if(!mix){
   const fixed=division(s,n),origin=items.slice(fixed),spare=rows[n][5];
   const key=location.hash.split('/').find(x=>/^pick(?:14)?-[0-9a-z]{1,4}$/.test(x));
-  const pool=origin.concat(spare);
+  s.supplement17=model.bank17[g+'-'+i]||[];
+  const pool=origin.concat(spare,s.supplement17);
   let mask=key?parseInt(key.split('-')[1],36):0;
   const old=key?.startsWith('pick-')&&model.legacy[g+'/'+f+'/'+t]?.[n];
   if(old&&mask){
@@ -167,14 +168,48 @@ function head(s){
 function ideaFor(s,id){
  return s.mix||s.plain?null:groups(s,s.n).find(z=>z[2][0]===id)
 }
+// Preserve the pick14 link format. Only an explicit instructor action changes the homework.
+function change17(s,id){
+ const active=s.items.slice(s.split);
+ const other=s.pool.filter(i=>!active.includes(i)&&indexTasks.get(i).main===topics[s.i]);
+ if(!other.length)return '';
+ const rr=indexTasks.get(id);
+ const options=other.map(x=>{
+  const r=indexTasks.get(x);
+  const next=active.filter(i=>i!==id).concat(x);
+  const mask=next.reduce((n,i)=>n|(1<<s.pool.indexOf(i)),0);
+  const pick=mask===(1<<s.origin.length)-1?'':mask.toString(36);
+  const label=s.supplement17.includes(x)?'Из банка':s.origin.includes(x)?'Исходное ДЗ':'Резерв';
+  const diff=r.level===rr.level?'тот же уровень':r.level<rr.level?'проще':'сложнее';
+  return '<li><div class="switch17-meta">'+label+' · '+diff+' ('+r.level+'/5)</div><div>'+fmt((r.context?r.context+' ':'')+r.q)+'</div><div class="switch17-links"><a class="action" data-swap17="'+x+'" href="'+href({...s,pick})+'">Выбрать</a><a class="link" href="#card/'+x+'" target="_blank" rel="noopener">Решение ↗</a></div></li>'
+ });
+ return '<details class="no9 switch17"><summary>Заменить задачу</summary><ul>'+options.join('')+'</ul></details>'
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[data-swap17]');
+ if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+ const target=a.hash,id=a.dataset.swap17;
+ window.addEventListener('hashchange',()=>{
+  if(location.hash!==target)return;
+  requestAnimationFrame(()=>{
+   const row=[...main.querySelectorAll('article[data-id]')].find(el=>el.dataset.id===id);
+   if(row){
+    row.scrollIntoView({block:'center'});
+    row.tabIndex=-1;row.focus({preventScroll:true});
+    notice('Задача заменена. Обновлены ссылка ученику и файлы.')
+   }
+  })
+ },{once:true})
+});
+
 function chooser(s){
  if(!s.key||s.mix||s.part==='class')return '';
  const base=s.items.slice(s.split);
  return `<details class="no9 l12-edit"><summary>Подобрать ДЗ · ${count(base.length)}${s.pick?' · свой вариант':''}</summary>
- <p>Отметьте задания и нажмите «Применить». Выбор сохранится в ссылке ученику, PDF и LaTeX. Задачи для тренировок хранятся отдельно.</p>
+ <p>Отметьте задания и нажмите «Применить». Выбор сохранится в ссылке ученику, PDF и LaTeX. Задания «Из банка» подобраны по теме. Проверьте уровень и разбор перед выдачей.</p>
  ${s.pool.map((id,j)=>{
   const v=indexTasks.get(id);
-  return `<label><input type="checkbox" data-hw12="${j}" ${base.includes(id)?'checked':''}><span><small>${j<s.origin.length?'ДЗ '+(j+1):'Резерв'}${s.options.includes(id)?' ★':''} · по теме · уровень ${v.level} <a href="#card/${id}" target="_blank" rel="noopener">Разбор ↗</a></small>${v.context?fmt(v.context)+' ':''}${fmt(v.q)}</span></label>`
+  return `<label><input type="checkbox" data-hw12="${j}" ${base.includes(id)?'checked':''}><span><small>${j<s.origin.length?'ДЗ '+(j+1):s.supplement17.includes(id)?'Из банка':'Резерв'}${s.options.includes(id)?' ★':''} · по теме · уровень ${v.level} <a href="#card/${id}" target="_blank" rel="noopener">Разбор ↗</a></small>${v.context?fmt(v.context)+' ':''}${fmt(v.q)}</span></label>`
  }).join('')}
  <div><button class="action primary" data-use12>Применить · ${base.length}</button> <a class="link" href="${href({...s,pick:''})}" data-reset12>Вернуть исходное ДЗ</a></div></details>`
 }
@@ -228,27 +263,27 @@ function block(s,home){
   const r=indexTasks.get(id);
   const proof=!s.key?'':`<div class="p9-sol"><div class="p9-meta"><a class="link" href="./index.html${url(r.main)}">${esc(method(s.g,r.main))}</a>${dots([r])}<a class="link" href="./index.html#card/${id}" target="_blank" rel="noopener">${esc(id)} ↗</a></div>
    ${r.refs.map(([a,b,src,detail])=>`<small>${esc(a)} · ${esc(b)}${detail?' · '+esc(detail):''}</small>`).join('')}
-   ${r.personalHint?'<p><b>Подсказка. </b>'+fmt(r.personalHint)+'</p>':''}
+   ${r.nextHint?'<p><b>Подсказка 1. </b>'+fmt(r.personalHint)+'</p><p><b>Подсказка 2. </b>'+fmt(r.nextHint)+'</p>':r.personalHint?'<p><b>Подсказка. </b>'+fmt(r.personalHint)+'</p>':''}
    <p><b>Решение. </b>${fmt(r.textSolution||r.sol)}</p>
-   ${r.figure?solutionPreview(r):''}${original10(r,true)}${r.answer?'<p><b>Ответ. </b>'+fmt(r.answer)+'</p>':''}</div>`;
+   ${r.figure?solutionPreview(r):''}${more17(r)}${original10(r,true)}${r.answer?'<p><b>Ответ. </b>'+fmt(r.answer)+'</p>':''}</div>`;
   const z=home?null:ideaFor(s,id);
   const idea=z?`<div class="p10-idea l12-idea"><strong>${esc(z[0])}</strong><div>${fmt(z[1])}</div></div>`:'';
   const star=home&&j>=list.length-s.rows[s.n][4];
-  return `<article class="p9-problem" data-id="${id}">${idea}<span class="p9-no">${j+(s.first||1)}.${star?'<sup aria-label="По желанию">★</sup>':''}</span><div>${r.context?'<p>'+fmt(r.context)+'</p>':''}<p>${fmt(r.q)}</p>${r.fig||''}${help10(s,home,j,r)}${proof}</div></article>`
+  return `<article class="p9-problem" data-id="${id}">${idea}<span class="p9-no">${j+(s.first||1)}.${star?'<sup aria-label="По желанию">★</sup>':''}</span><div>${r.context?'<p>'+fmt(r.context)+'</p>':''}<p>${fmt(r.q)}</p>${r.fig||''}${!s.key&&!s.mix&&!s.plain&&r.nextHint?hints17(r,true):help10(s,home,j,r)}${s.key&&home&&!s.mix?change17(s,id):''}${proof}</div></article>`
  }).join('')}</section>`
 }
 function sheet11(s){
  const {n,rows,g,k,mix,key,part,plain}=s;
  const sw=(flag,label,role,section)=>`<a href="${href(s,n,role,['pair','review'].includes(s.kind)?s.kind:section)}"${active(flag)}>${label}</a>`;
  const step=i=>rows[i]?`<a class="link" href="${href(s,i,key,'all',false)}">${i<n?'← ':''}${esc(label(s,i))}${i>n?' →':''}</a>`:'';
- const theory=mix||plain||part==='home'?'':`<details class="p9-th no9"><summary>Теория и приёмы</summary>${(model.names[k]?groups(s,n).map(z=>z[1]):db.theory[topics[s.i]]).filter(Boolean).map(v=>'<p>'+fmt(v)+'</p>').join('')}<a class="link" href="./index.html#topic/${s.i}">Все задачи по теме →</a></details>`;
+ const theory=mix||plain||part==='home'?'':`<details class="p9-th no9"><summary>Теория и приёмы</summary>${(model.names[k]||model.revised17.has(k)?groups(s,n).map(z=>z[1]):db.theory[topics[s.i]]).filter(Boolean).map(v=>'<p>'+fmt(v)+'</p>').join('')}<a class="link" href="./index.html#topic/${s.i}">Все задачи по теме →</a></details>`;
  return `<section class="read p9 p9-work s11-work">
   <div class="p9-tools no9"><a class="link" data-back11="${n}" href="${s.root}">← Календарь · ${g} класс</a><span>Занятие ${n+1} из ${rows.length}</span></div>
   <h2>${esc(head(s))}</h2><p class="p9-sub">${g} класс · Неделя ${week(s,n)} · Занятие ${n+1}${key?' · Для преподавателя':''}</p>
   <div class="p9-panel no9"><div class="p9-group">${sw(!key,'Ученик',false,part)}${sw(key,'Преподаватель',true,part)}</div>
   ${mix?'':`<div class="p9-group">${sw(part==='all','Весь листок',key,'all')}${sw(part==='class','Класс',key,'class')}${sw(part==='home','Дом',key,'home')}</div>`}</div>
   <div class="p9-controls no9"><button class="action primary" data-pdf14>Скачать PDF</button><button class="action" data-act09="print">Печать</button><button class="action" data-act09="tex">Скачать LaTeX</button><button class="action" data-student11>Ссылка ученику</button>
-   ${mix||part==='home'?'':`<a class="action p10-switch" href="${href(s,n,key,part,!plain)}">${plain?'Показать пояснения':'Только задачи'}</a>`}</div>
+   ${mix||part==='home'&&!s.items.some(id=>indexTasks.get(id).nextHint)?'':`<a class="action p10-switch" href="${href(s,n,key,part,!plain)}">${plain?(part==='home'?'Показать подсказки':'Показать пояснения'):'Только задачи'}</a>`}</div>
   ${s.migrated?`<p class="no9" role="status">${s.migrated}</p>`:''}${chooser(s)}${coaching(s)}${outcomePanel10(s)}${block(s,false)}${block(s,true)}${materials(s)}${theory}
   <div class="p9-nav no9">${key?['pair','review'].includes(s.kind)?`<a class="link" href="${s.root}/practice">Все тренировки</a>`:step(n-1)+step(n+1):''}</div></section>`
 }

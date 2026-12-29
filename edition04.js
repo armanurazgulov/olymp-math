@@ -38,6 +38,7 @@ function installEdition04(){
  }
 }
 function hintPanel(r,title='Подсказка'){
+ if(r.nextHint)return hints17(r);
  return r.personalHint?'<details class="own-hint"><summary>'+title+'</summary><p>'+fmt(r.personalHint)+'</p></details>':'';
 }
 function mathInline(x){
@@ -107,7 +108,7 @@ function card04(r,own){
  const fig=(r.figure&&solutionFigures[r.figure]?solutionPreview(r):'')+(r.proofFig?'<div class="drawing">'+r.proofFig+'</div>':'');
  return '<article class="task batch archive" id="task-'+r.id+'"><div class="head">'+(own?'':'<a class="link" href="'+url(r.main)+'">'+esc(r.main)+'</a>')+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+(r.courseWeek&&statusFilter===yearStatus07(r.courseGrade)?'<a class="link module-back" href="'+courseHash('plan',r.courseGrade)+'/'+Math.ceil(r.courseWeek/4)+'/'+r.courseWeek+'">Неделя '+r.courseWeek+' · '+esc(weeks06(r.courseGrade)[r.courseWeek-1].title)+' →</a>':'')+src+
  (r.context?'<p class="precond">'+fmt(r.context)+'</p>':'')+'<p class="textline">'+fmt(r.q)+'</p>'+(r.fig?'<div class="drawing">'+r.fig+'</div>':'')+(r.art||[]).map(key=>'<img data-pic="'+esc(key)+'" class="scan pending" alt="Рисунок к условию">').join('')+(r.id==='M-1647'?'<p class="small">Редакция для тура. В исходной задаче расположение по кругу не уточнялось.</p>':'')+scan+hintPanel(r)+
- '<details class="proof-body"><summary>Решение</summary>'+fig+'<p class="textline">'+fmt(r.sol)+'</p>'+(r.answer?'<p><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+'<p class="small">'+proofLabel(r)+'</p></details>'+
+ '<details class="proof-body"><summary>Решение</summary>'+fig+'<p class="textline">'+fmt(r.sol)+'</p>'+more17(r)+(r.answer?'<p><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+'<p class="small">'+proofLabel(r)+'</p></details>'+
  '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Скопировать условие</button><button class="action" data-sol="'+r.id+'">Скопировать решение</button><span class="code">'+r.id+'</span></div></article>';
 }
 function texWarning(ids,sol){
@@ -246,7 +247,7 @@ function studentFile04(ids,sol,sections,title,mode){
  });
 }
 function drawTex04(r,file,web){
- if(!r.figure||!(r.release||r.revision06||r.revision07))return '';
+ if(!r.figure||!(r.nextHint||r.release||r.revision06||r.revision07))return '';
  const src='\n\\begin{center}\n'+solutionFigures[r.figure][1]+'\n\\end{center}\n';
  return file?'\n\\ifomdraw'+src+'\\else\\quad\\href{'+web+'}{Чертёж на сайте}\\fi\n':src;
 }

@@ -103,7 +103,7 @@ for (const [id,delta] of Object.entries(program04.updates08)) {
  r.sec=sectionsByTopic.get(r.main);
  if(!r.sol||!r.q)throw Error('Нет решения или условия · '+id);
 }
-installEdition04(); install09(); install10(); for(const r of db.tasks)if(r.q)edited.set(r.id,r);
+installEdition04(); install09(); install10(); install17(); for(const r of db.tasks)if(r.q)edited.set(r.id,r);
 const batchLabels=['Весь каталог',...['Из архива','Подборка','Первая подборка','Исходная подборка','Новые задачи'].map((name,i)=>name+' · '+db.tasks.filter(x=>(x.batch||0)===[3,2,1,0,5][i]).length.toLocaleString('ru-RU'))];
 const $=s=>document.querySelector(s), main=$('#main'), query=$('#query');
 const sections=Object.keys(db.groups),topics=Object.keys(db.theory);
@@ -111,7 +111,9 @@ const byTopic=new Map(topics.map(t=>[t,[]]));db.tasks.forEach(r=>byTopic.get(r.m
 for(const t of editions.keys())list(t).sort((a,b)=>a.number-b.number);
 const tasksIn=s=>db.tasks.filter(r=>r.sec===s);
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const fmt=s=>String(s??'').split('$').map((x,i)=>i%2?mathInline(x):esc(x)).join('');
+const fmt=s=>String(s??'').split('$').map((x,i)=>i%2?mathInline(x):esc(x)).join('').replace(/(<span class="math-run[^"]*"><math>(?:(?!<\/math>).)*<\/math><\/span>)([.,!?;:»]+)/g,(all,run,mark)=>{
+ return '<span class="end17">'+run+mark+'</span>'
+});
 const norm=s=>s.toLowerCase().replaceAll('ё','е').trim();
 const ntext=(n,one,two,many)=>n+' '+(n%100>=11&&n%100<=14?many:n%10===1?one:n%10>1&&n%10<5?two:many);
 const count=n=>ntext(n,'задача','задачи','задач');
@@ -221,7 +223,7 @@ function lessonCard(r,own){
  return '<article class="task clean" id="task-'+r.id+'"><div class="head">'+(own?'':courseLink(c))+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+
  '<h3 class="taskTitle"><span>'+num+'</span>'+esc(r.title)+'</h3>'+origin+(r.note?'<p class="small">'+esc(r.note)+'</p>':'')+'<div class="typed">'+lines(r.q)+'</div>'+
  hintPanel(r)+
- '<details><summary>Идея и решение</summary><p class="idea">'+fmt(r.idea)+'</p>'+img+lines(r.sol)+(r.answer?'<p class="ans"><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+linkedMethods(r)+'<button class="action" data-sol="'+r.id+'">Копировать решение</button></details>'+
+ '<details><summary>Идея и решение</summary><p class="idea">'+fmt(r.idea)+'</p>'+img+lines(r.sol)+(r.answer?'<p class="ans"><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+more17(r)+linkedMethods(r)+'<button class="action" data-sol="'+r.id+'">Копировать решение</button></details>'+
  '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Условие · LaTeX</button><button class="action" data-share="'+r.id+'">Ссылка</button><span class="code">'+r.id+'</span></div></article>'
 }
 const basket=$('#basket');
@@ -244,7 +246,7 @@ function output(sol,file,ids=sheet,opener=""){
  const web='https://armanurazgulov.github.io/olymp-math/\\#card/'+r.id;
  const question=(opener&&!j?'\\textbf{Идея.} '+texProse(opener)+'\\par\\nobreak\n':'')+texProse((r.context?r.context+' ':'')+r.q)+((r.scanRequired||r.art?.length||r.fig)?' \\href{'+web+'}{[Рисунок]}':'');
  const solution=r.condition&&!r.reviewed?(texProse(r.textSolution)||'\\href{'+web+'}{Открыть печатный разбор}'):(r.state==='full'?texProse(r.sol):'Полный разбор пока не добавлен.');
- return '\\item '+(sol?'\\textbf{'+id+'.} '+solution+drawTex04(r,file,web)+(r.plate10?' \\href{'+web+'}{[Рисунок к решению]}':'')+(r.answer?'\n\\textbf{Ответ.} '+texProse(r.answer):''):question)
+ return '\\item '+(sol?'\\textbf{'+id+'.} '+hintTex17(r)+solution+extraTex17(r)+drawTex04(r,file,web)+(r.plate10?' \\href{'+web+'}{[Рисунок к решению]}':'')+(r.answer?'\n\\textbf{Ответ.} '+texProse(r.answer):''):question)
  }).join('\n\n');
  const body='\\begin{enumerate}\n'+entries+'\n\\end{enumerate}';
  if(!file)return body;
@@ -379,7 +381,7 @@ function photoCard(r,tag,related){
  const original=r.corrected09?'':r.scanRequired||!r.typed?image:'<details class="original"><summary>Скан условия</summary>'+image+'</details>';
  return '<article class="task batch photo" id="task-'+r.id+'"><div class="head">'+tag+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div>'+refs+(r.context?'<p class="precond">'+fmt(r.context)+'</p>':'')+
  (r.typed?'<p class="textline">'+fmt(r.q)+'</p>':'')+(r.fig?'<div class="drawing p10-figure">'+r.fig+'</div>':'')+(r.scanNote?'<p class="scan-note">'+fmt(r.scanNote)+'</p>':'')+original+
- hintPanel(r,caption)+'<details><summary>Решение</summary>'+(r.textSolution?'<p>'+fmt(r.textSolution)+'</p>'+(r.answer?'<p><b>Ответ. </b>'+fmt(r.answer)+'</p>':''):scan(r.solution,'Разбор задачи '+r.id))+original10(r)+support+'<p class="small">'+proofLabel(r)+(needsScan(r)?' · скан':'')+'</p>'+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+'<div class="tools">'+(r.textSolution?'<button class="action" data-sol="'+r.id+'">Скопировать решение</button>':buttons(r.solution,true))+'</div></details><div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Условие · LaTeX</button><button class="action" data-share="'+r.id+'">Ссылка</button>'+(r.corrected09?'':'<button class="action" data-dl="'+esc(r.condition)+'">Скачать скан</button>')+'<span class="code">'+r.id+'</span></div></article>'
+ hintPanel(r,caption)+'<details><summary>Решение</summary>'+(r.textSolution?'<p>'+fmt(r.textSolution)+'</p>'+(r.answer?'<p><b>Ответ. </b>'+fmt(r.answer)+'</p>':''):scan(r.solution,'Разбор задачи '+r.id))+(r.nextHint&&r.figure?solutionPreview(r):'')+more17(r)+original10(r)+support+'<p class="small">'+proofLabel(r)+(needsScan(r)?' · скан':'')+'</p>'+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+'<div class="tools">'+(r.textSolution?'<button class="action" data-sol="'+r.id+'">Скопировать решение</button>':buttons(r.solution,true))+'</div></details><div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Условие · LaTeX</button><button class="action" data-share="'+r.id+'">Ссылка</button>'+(r.corrected09?'':'<button class="action" data-dl="'+esc(r.condition)+'">Скачать скан</button>')+'<span class="code">'+r.id+'</span></div></article>'
 }
 async function asPNG(key){
  const img=new Image();img.src=await loadPicture(key);await img.decode();
@@ -419,7 +421,7 @@ function workedCard(r,tag,related,refs,art){
  '<div class="kind full">'+(r.type?'Теория · ':'')+'С решением · выпуск '+String(r.revision08?8:r.release).padStart(2,'0')+' <span>'+proofLabel(r)+'</span></div>'+refs+
  '<p class="textline">'+fmt(r.q)+'</p>'+art+changes+
  hintPanel(r)+methods+
- '<details class="proof-body"><summary>Решение'+(r.figure?' с чертежом':'')+'</summary>'+fig+'<p class="textline">'+fmt(r.sol)+'</p>'+answer+info+(r.second10?'<details class="p10-alternative"><summary>Другой способ · '+esc(r.secondLabel)+'</summary><p class="textline">'+fmt(r.second10)+'</p></details>':'')+
+ '<details class="proof-body"><summary>Решение'+(r.figure?' с чертежом':'')+'</summary>'+fig+'<p class="textline">'+fmt(r.sol)+'</p>'+answer+info+more17(r)+(r.second10?'<details class="p10-alternative"><summary>Другой способ · '+esc(r.secondLabel)+'</summary><p class="textline">'+fmt(r.second10)+'</p></details>':'')+
  '<button class="action" data-sol="'+r.id+'">Скопировать решение</button></details>'+
  '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Условие · LaTeX</button><button class="action" data-share="'+r.id+'">Ссылка</button><span class="code">'+r.id+'</span></div></article>';
 }
@@ -433,7 +435,7 @@ function archiveCard(r,tag,related){
  const draft=r.state==='draft', full=r.state==='full';
  const label=r.checked?'Разбор проверен':draft?'Черновик · требуется проверка':full?(r.kind==='Вычисление'?'Решение · автоматическое вычисление':r.kind==='Разбор до вычитки'?'С решением · до вычитки':'С решением'):'Без полного решения';
  const answer=r.answer?'<p class="ans"><b>Ответ. </b>'+fmt(r.answer)+'</p>':'';
- const reveal=r.sol?'<details><summary>'+(draft?'Открыть непроверенный разбор':'Решение')+'</summary><p class="textline">'+fmt(r.sol)+'</p>'+answer+'</details>':answer;
+ const reveal=r.sol?'<details><summary>'+(draft?'Открыть непроверенный разбор':'Решение')+'</summary><p class="textline">'+fmt(r.sol)+'</p>'+answer+more17(r)+'</details>':answer;
  const example=r.example?'<p><button class="sampleLink" data-sample="'+r.example+'">Пример с решением по теме · '+esc(r.example)+' ↗</button></p>':'';
  return '<article class="task batch archive" id="task-'+r.id+'"><div class="head">'+tag+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div><div class="kind '+r.state+'">'+label+'</div>'+refs+(r.context?'<p class="precond">'+fmt(r.context)+'</p>':'')+'<p class="textline">'+fmt(r.q)+'</p>'+art+
  hintPanel(r)+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+reveal+example+'<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Скопировать условие</button>'+(full?'<button class="action" data-sol="'+r.id+'">Скопировать решение</button>':'')+'<span class="code">'+r.id+'</span></div></article>'
@@ -460,7 +462,7 @@ function task(r,own){
  return '<article class="task" id="task-'+r.id+'"><div class="head">'+tag+ '<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div><h3 class="taskTitle">'+esc(r.title)+'</h3>'+origin+
  '<div class="statement '+(fig?'hasFig':'')+'"><p class="question">'+fmt(r.q)+'</p>'+fig+'</div>'+
  hintPanel(r)+'<details><summary>Идея и решение</summary><p class="idea">'+fmt(r.idea)+'</p>'+steps(r.sol)+(r.proofFig?'<div class="drawing">'+r.proofFig+'</div>':'')+(r.answer?'<p class="ans"><b>Ответ. </b>'+fmt(r.answer)+'</p>':'')+(r.alt?'<div class="other"><strong>'+esc(r.altlabel||'Другой способ')+'</strong>'+steps(r.alt)+'</div>':'')+
- (r.prereq?'<p class="small">Что нужно знать · '+fmt(r.prereq)+'</p>':'')+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+
+ (r.extension17?more17(r):'')+(r.prereq?'<p class="small">Что нужно знать · '+fmt(r.prereq)+'</p>':'')+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+
  (r.author?'<p class="small">Автор задачи · '+esc(r.author)+'</p>':'')+'</details>'+
  '<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">'+ico('M9 9h12v12H9zM5 16H3V3h13v2')+'Скопировать условие</button><button class="action" data-sol="'+r.id+'">Скопировать решение</button><span class="code">'+r.id+'</span></div></article>';
 }
