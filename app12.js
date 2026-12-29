@@ -435,7 +435,7 @@ function archiveCard(r,tag,related){
  const draft=r.state==='draft', full=r.state==='full';
  const label=r.checked?'Разбор проверен':draft?'Черновик · требуется проверка':full?(r.kind==='Вычисление'?'Решение · автоматическое вычисление':r.kind==='Разбор до вычитки'?'С решением · до вычитки':'С решением'):'Без полного решения';
  const answer=r.answer?'<p class="ans"><b>Ответ. </b>'+fmt(r.answer)+'</p>':'';
- const reveal=r.sol?'<details><summary>'+(draft?'Открыть непроверенный разбор':'Решение')+'</summary><p class="textline">'+fmt(r.sol)+'</p>'+answer+more17(r)+'</details>':answer;
+ const reveal=r.sol?'<details><summary>'+(draft?'Открыть непроверенный разбор':'Решение')+'</summary><p class="textline">'+fmt(r.sol)+'</p>'+answer+(r.nextHint&&r.figure?solutionPreview(r):'')+more17(r)+'</details>':answer;
  const example=r.example?'<p><button class="sampleLink" data-sample="'+r.example+'">Пример с решением по теме · '+esc(r.example)+' ↗</button></p>':'';
  return '<article class="task batch archive" id="task-'+r.id+'"><div class="head">'+tag+'<span class="rank">'+dots([r])+'Уровень '+r.level+'/5</span>'+mark(r)+'</div><div class="kind '+r.state+'">'+label+'</div>'+refs+(r.context?'<p class="precond">'+fmt(r.context)+'</p>':'')+'<p class="textline">'+fmt(r.q)+'</p>'+art+
  hintPanel(r)+(related?'<p class="small">Связанные темы · '+related+'</p>':'')+reveal+example+'<div class="tools">'+pickBtn(r)+'<button class="action" data-copy="'+r.id+'">Скопировать условие</button>'+(full?'<button class="action" data-sol="'+r.id+'">Скопировать решение</button>':'')+'<span class="code">'+r.id+'</span></div></article>'
